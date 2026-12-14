@@ -57,7 +57,7 @@ or copied into `tools\`.
 4. **Open the map**: `Carte 3D.exe`, or `Lancer la carte 3D.cmd`, which starts the small local server and opens
    `http://localhost:8137/`. Keep the server window open while you use the map.
 
-**Building the installer**: `tools\installateur.cmd 0.2.0 "Author"` produces `Setup.exe` and the update files in
+**Building the installer**: `tools\installateur.cmd 0.9.0 "Author"` produces `Setup.exe` and the update files in
 `work\installateur\Releases\`, with [Velopack](https://velopack.io). This needs the .NET SDK and the `vpk` tool
 (`dotnet tool install -g vpk`). The installer contains no game data.
 

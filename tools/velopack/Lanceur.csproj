@@ -13,7 +13,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
-    <Version>0.1.0</Version>
+    <Version>0.8.0</Version>
     <Product>TOTK Recomp 3D Live Map</Product>
   </PropertyGroup>
   <ItemGroup>

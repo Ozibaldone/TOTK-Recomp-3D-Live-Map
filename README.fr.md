@@ -60,7 +60,7 @@ copiée dans `tools\`.
 4. **Ouvrez la carte** : `Carte 3D.exe`, ou `Lancer la carte 3D.cmd`, qui démarre le petit serveur local et ouvre
    `http://localhost:8137/`. Laissez la fenêtre du serveur ouverte pendant que vous utilisez la carte.
 
-**Fabriquer l'installateur** : `tools\installateur.cmd 0.2.0 "Auteur"` produit `Setup.exe` et les fichiers de mise à
+**Fabriquer l'installateur** : `tools\installateur.cmd 0.9.0 "Auteur"` produit `Setup.exe` et les fichiers de mise à
 jour dans `work\installateur\Releases\`, avec [Velopack](https://velopack.io). Il faut pour cela le SDK .NET et l'outil
 `vpk` (`dotnet tool install -g vpk`). L'installateur ne contient aucune donnée du jeu.
 

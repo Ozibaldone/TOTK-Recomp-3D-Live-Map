@@ -1,0 +1,22 @@
+# Données tirées du jeu : chacun les fabrique depuis ses propres fichiers (fabriquer.cmd), rien n'est publié.
+site/data/
+work/
+# Programmes compilés (tools/construire.cmd les refait) et copies de sauvegarde
+*.exe
+*.dll
+*.bak*
+*.avant-*
+# Réglages locaux (dossier du jeu, écritures dans le jeu) et journal de travail
+local.ini
+LISEZMOI.md
+LISEZMOI.md.*
+# Outils de recherche (lecture et écriture de la mémoire du jeu, débogueur) : pas pour la publication
+tools/diag/
+x/
+tools/x/
+.claude/
+# Sauvegardes du jeu, au cas où
+*.sav
+# Fabrication de l'installateur (dotnet)
+tools/velopack/bin/
+tools/velopack/obj/

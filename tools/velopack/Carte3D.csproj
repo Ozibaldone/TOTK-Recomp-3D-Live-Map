@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Le lanceur de la carte installée (Setup.exe fait par Velopack). Mêmes sources que le lanceur compilé par
+       construire.cmd, avec le symbole VELOPACK en plus : voir tools\lanceur.cs et tools\installateur.cmd.
+       .NET Framework 4.8, présent sur Windows 10 et 11 : rien à installer chez celui qui utilise la carte. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>Carte3D</AssemblyName>
+    <RootNamespace>Carte3D</RootNamespace>
+    <StartupObject>Lanceur</StartupObject>
+    <DefineConstants>$(DefineConstants);VELOPACK</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <Version>0.1.0</Version>
+    <Product>Carte 3D d'Hyrule</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\lanceur.cs;..\etapes.cs;..\chemins.cs" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,53 @@
+# Étapes de fabrication des données de la carte : seule liste, lue par fabriquer.exe (fabriquer.cmd) et par le lanceur.
+# Une ligne : groupe | libellé | commande. La commande est un outil de tools\ suivi de ses arguments, ou une action :
+#   !effacer <chemin>  (fichier ou dossier)     !dossier <chemin>  (crée le dossier)
+# Variables : %D% dossier des données (site\data par défaut), %L% langue des textes du jeu, %W% dossier work.
+# Les lignes d'un même groupe se font ensemble et dans l'ordre ; un groupe fini laisse un témoin dans %D%\.etapes\
+# (avec ses commandes : il est refait si elles changent, par exemple la langue) et n'est pas refait ensuite.
+relief-surface | Relief de la Surface | export.exe MainField "%D%\surface" 8
+sol-surface | Matériaux du sol de la Surface | export.exe MainField "%D%\surface" 8 materiaux
+relief-profondeurs | Relief des Profondeurs | export.exe MinusField "%D%\profondeurs" 8
+sol-profondeurs | Matériaux du sol des Profondeurs | export.exe MinusField "%D%\profondeurs" 8 materiaux
+carte-surface | Carte 2D de la Surface | images.exe carte G "%D%\surface\g"
+carte-ciel | Carte 2D du ciel | images.exe carte S "%D%\ciel\g"
+carte-profondeurs | Carte 2D des Profondeurs | images.exe carte U "%D%\profondeurs\g"
+reperes-surface | Repères de la Surface | reperes.exe MainField "%D%\surface\reperes.json" %L%
+reperes-ciel | Repères du ciel | reperes.exe MainField "%D%\ciel\reperes.json" %L% ciel
+reperes-profondeurs | Repères des Profondeurs | reperes.exe MinusField "%D%\profondeurs\reperes.json" %L% profondeurs
+icones | Icônes des repères | images.exe icones "%D%\icones"
+# Structures avec textures : liste.txt commune à tous les exports tex= et au tableau final, donc un seul groupe.
+structures | Liste des textures remise à zéro | !effacer %D%\textures\liste.txt
+structures | Dossier des textures | !dossier %D%\textures
+structures | Structures de la Surface | structures.exe "%D%\structures" 1 1.5 surface "tex=%D%\textures"
+structures | Structures du ciel | structures.exe "%D%\ciel\structures" 1 1.5 ciel "tex=%D%\textures"
+structures | Structures des Profondeurs | structures.exe "%D%\profondeurs\structures" 1 1.5 profondeurs "tex=%D%\textures"
+structures | Arbres de la Surface | structures.exe "%D%\arbres" 1 1.5 surface arbres "tex=%D%\textures"
+structures | Arbres du ciel | structures.exe "%D%\ciel\arbres" 1 1.5 ciel arbres "tex=%D%\textures"
+structures | Arbres des Profondeurs | structures.exe "%D%\profondeurs\arbres" 1 1.5 profondeurs arbres "tex=%D%\textures"
+structures | Modèles détaillés : Surface | structures.exe "%D%\hd\structures" 0 1.5 surface "tex=%D%\textures"
+structures | Modèles détaillés : ciel | structures.exe "%D%\hd\ciel\structures" 0 1.5 ciel "tex=%D%\textures"
+structures | Modèles détaillés : Profondeurs | structures.exe "%D%\hd\profondeurs\structures" 0 1.5 profondeurs "tex=%D%\textures"
+structures | Modèles détaillés : arbres de la Surface | structures.exe "%D%\hd\arbres" 0 1.5 surface arbres "tex=%D%\textures"
+structures | Modèles détaillés : arbres du ciel | structures.exe "%D%\hd\ciel\arbres" 0 1.5 ciel arbres "tex=%D%\textures"
+structures | Modèles détaillés : arbres des Profondeurs | structures.exe "%D%\hd\profondeurs\arbres" 0 1.5 profondeurs arbres "tex=%D%\textures"
+structures | Tableau des textures | structures.exe "%D%\textures" 256 atlas
+eau-surface | Eau de la Surface | structures.exe "%D%\eau" 1 1.5 surface eau
+eau-ciel | Eau du ciel | structures.exe "%D%\ciel\eau" 1 1.5 ciel eau
+sol-textures | Textures du sol | textures.exe sol "%D%\textures\sol-512.bin" 512
+roche-106 | Roche des Profondeurs (1/2) | textures.exe materiau 106 "%D%\textures\roche-106.png" 512
+roche-110 | Roche des Profondeurs (2/2) | textures.exe materiau 110 "%D%\textures\roche-110.png" 512
+roche-017 | Roche des grottes | textures.exe materiau 17 "%D%\textures\roche-017.png" 512
+# Grottes : poses des îles du ciel (export jetable dans work), puis les parois.
+grottes | Poses des îles du ciel | !effacer %W%\poses-jetable
+grottes | Poses des îles du ciel | structures.exe "%W%\poses-jetable" 1 1.5 ciel stats "poses=%W%\poses-grottes.tsv"
+grottes | Poses des îles du ciel | !effacer %W%\poses-jetable
+grottes | Grottes | grottes.exe "%D%\grottes" 1 "poses=%W%\poses-grottes.tsv"
+maillage-profondeurs | Maillage des Profondeurs | profondeurs.exe "%D%\profondeurs\maillage" 0.8
+# Entités montrées en direct ; les donneurs de quêtes lisent noms.json.
+noms | Noms des personnages et objets | noms.exe "%D%\noms.json" %L%
+acteurs | Icônes des entités | icones.exe "%D%\acteurs" "%D%\acteurs.json"
+quetes | Donneurs de quêtes | quetes.exe "%D%\quetes.json" %L%
+arrivees | Points d'arrivée du voyage rapide | arrivees.exe "%D%\arrivees.json"
+dragons | Trajets des dragons | dragons.exe "%D%\dragons.json"
+dragons-3d | Modèles des dragons | dragon3d.exe "%D%\dragons"
+korogus | Korogus à emmener | korogus.exe "%D%\korogus.json"

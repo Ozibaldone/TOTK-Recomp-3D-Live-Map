@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrule 3D</title>
+<script>
+  // option « Style pierre et laiton » : appliquée avant le premier dessin, pour ne pas voir l'autre style passer
+  try { if (localStorage.getItem('carte3d.style') === 'laiton') document.documentElement.classList.add('laiton'); } catch (e) { /* stockage indisponible */ }
+</script>
+<style>
+  :root {
+    --ink: #e9efe6;
+    --ink-dim: #a9b8ad;
+    --panel: rgba(14, 24, 22, .72);
+    --line: rgba(190, 220, 200, .18);
+    --accent: #7fe3c2;
+    --gold: #d9c27a;
+    --sky: #7cc8f5; --leaf: #8db06a; --ember: #ff9a52;
+    --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E");
+    --eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1413; color: var(--ink);
+    font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+  canvas#gl.dragging { cursor: grabbing; }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  h2.sec { margin: 0 0 9px; font: 600 11px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+  * + h2.sec { margin-top: 18px; }
+  small { color: var(--ink-dim); }
+
+  /* ───── en haut à gauche : titre et recherche ; dessous, la barre d'outils, chaque bouton ouvre son panneau à côté ───── */
+  #title { left: 16px; top: 16px; width: min(336px, calc(100vw - 32px)); padding: 12px 14px; z-index: 5; }      /* au-dessus des panneaux : la liste des lieux trouvés passe devant */
+  #title .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  #title h1 { margin: 0; font: 600 15px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); cursor: pointer; }
+  .search { position: relative; }
+  .search > svg { position: absolute; left: 9px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); fill: none; stroke: var(--ink-dim); stroke-width: 2; pointer-events: none; }
+  .search input { width: 100%; padding: 6px 9px 6px 30px; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  .search input::placeholder { color: var(--ink-dim); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* résultats de la recherche : par-dessus la colonne, juste sous le champ */
+  #results { position: absolute; left: -6px; right: -6px; top: calc(100% + 6px); z-index: 4; list-style: none; margin: 0; padding: 4px; background: rgb(16, 27, 25); border: 1px solid var(--line); border-radius: 8px; max-height: 60vh; overflow-y: auto; }
+  #results li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
+  #results li.active, #results li:hover { background: rgba(127, 227, 194, .16); }
+  #results li.none { color: var(--ink-dim); cursor: default; background: none; }
+  #results small { white-space: nowrap; }
+
+  .ib { position: relative; flex: none; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; color: var(--ink-dim); background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
+  .ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ib:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+  .ib[aria-pressed=true], .ib[aria-expanded=true], label.ib:has(input:checked) { color: var(--accent); background: rgba(127, 227, 194, .14); border-color: rgba(127, 227, 194, .35); }
+  .ib:focus-visible, label.ib:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ib.on::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  #rail { left: 16px; top: 128px; display: flex; flex-direction: column; gap: 4px; padding: 5px; z-index: 3; }
+  #rail .ib { width: 36px; height: 36px; }
+  .fly { left: 72px; top: 128px; width: min(300px, calc(100vw - 88px)); max-height: calc(100vh - 128px - 16px); overflow-x: hidden; overflow-y: auto; padding: 12px 14px; z-index: 3; }
+  .fly[hidden] { display: none; }
+  .fly > h2.sec:first-child { margin-top: 0; }
+  /* en bas à gauche : coordonnées sous le curseur, état et FPS, à gauche de la barre de Link */
+  #foot { position: fixed; left: 16px; bottom: 16px; right: calc(50% + 190px); display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 8px; pointer-events: none; }
+  #foot .panel { position: static; pointer-events: auto; padding: 7px 11px; }
+  #coords { display: flex; gap: 12px; font: 500 12.5px/1.45 Consolas, "Cascadia Mono", ui-monospace, monospace; letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #coords div { display: flex; align-items: baseline; gap: 5px; }
+  #coords span { color: var(--ink-dim); font: 10.5px "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; }
+  #coords b { font-weight: 500; }
+  #status { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-dim); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #statusText { overflow: hidden; text-overflow: ellipsis; }
+  #spin { flex: none; width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid rgba(190, 220, 200, .22); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; transition: opacity .2s; }
+  #spin.idle { opacity: 0; animation-play-state: paused; }
+  #statusText:empty, #perf:empty { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #spin { animation-duration: 2.4s; } }
+  #status b { color: var(--ink); font-weight: 500; }
+
+  /* réglages */
+  .fly label { display: block; }
+  .fly label.row, .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row + .row, .slider + .row, .row + .slider, .slider + .slider, .row + label, div + .row { margin-top: 10px; }
+  .slider .row output { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .slider .ends { margin-top: 2px; font-size: 11px; color: var(--ink-dim); }
+  input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--accent); }
+  /* interrupteurs à la place des cases (les lignes à œil et la case cachée de « Sous le sol » à part) */
+  input[type=checkbox]:not(.vh) { appearance: none; position: relative; flex: none; width: 30px; height: 17px; margin: 0; border-radius: 9px; cursor: pointer;
+    background: rgba(255, 255, 255, .1); border: 1px solid rgba(190, 220, 200, .3); transition: background-color .15s, border-color .15s; }
+  input[type=checkbox]:not(.vh)::before { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-dim); transition: transform .15s; }
+  input[type=checkbox]:not(.vh):checked { background: rgba(127, 227, 194, .3); border-color: var(--accent); }
+  input[type=checkbox]:not(.vh):checked::before { transform: translateX(13px); background: var(--accent); }
+  input[type=checkbox]:not(.vh):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { input[type=checkbox]:not(.vh), input[type=checkbox]:not(.vh)::before { transition: none; } }
+  .check { cursor: pointer; }
+  /* familles des options HD (structures.js, famRow) : une par ligne, en retrait sous leur option */
+  .fam { margin: 7px 0 0 6px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 12.5px; color: var(--ink-dim); }
+  .fam[hidden] { display: none; }
+  .fly .fam label.row + label.row { margin-top: 6px; }
+  .check:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .fly small.etat { opacity: .75; }
+
+  /* ───── onglet Repères ───── */
+  .seg { display: flex; gap: 2px; margin: 0 0 6px; padding: 2px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 7px; }
+  .seg button { flex: 1; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--ink-dim); font: inherit; font-size: 12px; cursor: pointer; }
+  .seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+  .seg button[aria-pressed="true"] { color: var(--accent); background: rgba(127, 227, 194, .14); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #gameInfo { margin: 0 0 10px; color: var(--ink-dim); font-size: 11.5px; line-height: 1.35; }
+  #stampBox { margin: 0 0 4px; }
+  #stampBox .sub { margin: 0 0 6px; color: var(--ink); font-size: 12px; }
+  #stampPick { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  #stampPick button { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, .05); cursor: pointer; }
+  #stampPick button:hover { background: rgba(255, 255, 255, .11); }
+  #stampPick button[aria-pressed="true"] { background: rgba(127, 227, 194, .14); border-color: rgba(127, 227, 194, .45); }
+  #stampPick button:focus-visible, #stampDrop:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #stampPick img { width: 26px; height: 26px; pointer-events: none; }
+  #stampPick .tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 5; padding: 5px 9px 6px; border-radius: 6px; background: rgba(10, 18, 17, .95); border: 1px solid var(--line); color: var(--ink); font: 500 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  #stampPick button:nth-child(n + 6) .tip { bottom: auto; top: calc(100% + 6px); }
+  #stampPick button:hover .tip, #stampPick button:focus-visible .tip { opacity: 1; }
+  /* bulles des colonnes du bord calées sur le bord, pour ne pas sortir du panneau */
+  #stampPick button:nth-child(5n + 1) .tip { left: 0; transform: none; }
+  #stampPick button:nth-child(5n) .tip { left: auto; right: 0; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #stampPick .tip { transition: none; } }
+
+  /* ───── menu du clic droit (#goMenu, rempli par reperes.js) ─────
+     .ctx-head : nom du repère ; .ctx-quests > li.quest[data-state=now|done|todo] : quêtes ;
+     .ctx-item : action ; .ctx-group > .ctx-label + .ctx-grid(.pins) : choix d'un tampon ou d'une balise ; hr.ctx-sep */
+  #goMenu { z-index: 6; width: 252px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); padding: 5px;
+    display: flex; flex-direction: column; gap: 1px; font: 400 13px/1.35 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #goMenu[hidden] { display: none !important; }
+  #goMenu:has(.ctx-quests) { width: 316px; }
+  #goMenu .ctx-item { all: unset; box-sizing: border-box; flex: none; padding: 7px 10px; border-radius: 6px; color: var(--ink); font: 500 13px "Segoe UI", system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  #goMenu .ctx-item:hover, #goMenu .ctx-item:focus-visible { background: rgba(255, 255, 255, .1); }
+  #goMenu :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #goMenu .ctx-sep { flex: none; height: 1px; margin: 4px 6px; border: 0; background: var(--line); }
+  #goMenu .ctx-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 8px 7px; }
+  #goMenu .ctx-item[data-act=drop] { color: #ffb9a8; }
+  #goMenu .ctx-status { flex: none; margin: 4px 6px 2px; padding: 6px 4px 1px; border-top: 1px solid var(--line); color: var(--ink-dim); font-size: 12px; line-height: 1.35; }
+  #goMenu .ctx-status:empty { display: none; }
+  #goMenu .ctx-status.err { color: #ffb9a8; }
+  #goMenu .ctx-head img { width: 28px; height: 28px; flex: none; }
+  #goMenu .ctx-head strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  #goMenu .ctx-head small { display: block; font-size: 12px; }
+  /* choix d'un tampon (10 icônes, 5 par ligne) ou d'une balise (6 couleurs) ; le nom de l'icône survolée s'affiche à droite du libellé */
+  #goMenu .ctx-group { position: relative; flex: none; padding: 2px 0 4px; }
+  #goMenu .ctx-label { display: block; padding: 5px 10px 5px; color: var(--ink-dim); font-size: 12px; }
+  #goMenu .ctx-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 0 5px; }
+  #goMenu .ctx-grid.pins { grid-template-columns: repeat(6, 1fr); }
+  #goMenu .ctx-grid button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 6px; background: rgba(255, 255, 255, .05); cursor: pointer; }
+  #goMenu .ctx-grid button:hover, #goMenu .ctx-grid button:focus-visible { background: rgba(255, 255, 255, .13); }
+  #goMenu .ctx-grid img { width: 24px; height: 24px; pointer-events: none; }
+  #goMenu .ctx-grid button > span { position: absolute; top: 7px; right: 10px; color: var(--ink); font-size: 12px; font-weight: 600; pointer-events: none; visibility: hidden; }
+  #goMenu .ctx-grid button:is(:hover, :focus-visible) > span { visibility: visible; }
+  /* quêtes d'un donneur : en cours en surbrillance, faites estompées, à proposer avec un « ! » rouge */
+  #goMenu .ctx-quests { flex: 0 1 auto; min-height: 0; max-height: 372px; overflow-y: auto; margin: 0; padding: 0 0 2px; list-style: none; }
+  #goMenu .quest { position: relative; display: grid; grid-template-columns: 16px 1fr; column-gap: 4px; padding: 6px 10px 7px 6px; border-radius: 6px; }
+  #goMenu .quest + .quest { margin-top: 2px; }
+  #goMenu .quest b { grid-column: 2; font-size: 13px; font-weight: 600; line-height: 1.3; }
+  #goMenu .quest p { grid-column: 2; margin: 2px 0 0; color: var(--ink-dim); font-size: 12px; line-height: 1.38;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #goMenu .quest[data-state=todo]::before { content: "!"; grid-column: 1; grid-row: 1; justify-self: center; color: #ff5f52; font: 800 15px/1.15 "Segoe UI", system-ui, sans-serif; }
+  #goMenu .quest[data-state=now] { background: rgba(127, 227, 194, .13); box-shadow: inset 3px 0 0 var(--accent); }
+  #goMenu .quest[data-state=now] b::after { content: "En cours"; margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: rgba(127, 227, 194, .2); color: var(--accent); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  #goMenu .quest[data-state=done] { opacity: .45; }
+  #goMenu .quest[data-state=done]::before { content: "✓"; grid-column: 1; grid-row: 1; justify-self: center; color: var(--ink-dim); font: 600 12px/1.45 "Segoe UI Symbol", "Segoe UI", sans-serif; }
+  #stampInfo { margin: 6px 0 0; color: var(--ink-dim); font-size: 11.5px; line-height: 1.35; }
+  #stampInfo:empty { display: none; }
+  #stampInfo.err { color: #ffb9a8; }
+  #stampDrop { width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255, 255, 255, .05); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+  #stampDrop:hover { background: rgba(255, 255, 255, .11); }
+  .swatch { width: 22px; height: 22px; margin-right: 8px; vertical-align: -6px; object-fit: contain; }
+  svg.swatch { padding: 4px; color: #fbf7ea; fill: none; stroke: currentColor; }
+
+  /* lignes à œil (repères et entités) : la case reste une case, dessinée en œil ouvert / barré ; toute la ligne se clique */
+  #marksUI > label.row, #entGroups > label.row { margin: 0 -6px; padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+  #marksUI > label.row + label.row, #entGroups > .row + .row { margin-top: 2px; }
+  #marksUI > label.row:hover, #entGroups > label.row:hover, #entGroups .duo:hover { background: rgba(255, 255, 255, .06); }
+  #marksUI > label.row > span, #entGroups > label.row > span { flex: 1; display: flex; align-items: center; min-width: 0; }
+  #marksUI small, #entGroups small { margin-left: auto; padding-left: 10px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  /* familles d'entités seulement (signe de couleur ou sous-famille) : les lignes d'option gardent leur case */
+  #marksUI > label.row > input, #entGroups > label.row:is(.sub, :has(> span > svg)) > input, #entGroups .duo input { appearance: none; width: 22px; height: 20px; margin: 0; border: 0; border-radius: 0; background: currentColor; color: var(--ink); cursor: pointer; transition: none;
+    -webkit-mask: var(--eye) center / 18px no-repeat; mask: var(--eye) center / 18px no-repeat; }
+  #marksUI > label.row > input::before, #entGroups > label.row:is(.sub, :has(> span > svg)) > input::before, #entGroups .duo input::before { content: none; }
+  #marksUI > label.row > input:not(:checked), #entGroups > label.row:is(.sub, :has(> span > svg)) > input:not(:checked), #entGroups .duo input:not(:checked) { color: var(--ink-dim); opacity: .7; -webkit-mask-image: var(--eye-off); mask-image: var(--eye-off); }
+  #marksUI > label.row:has(input:not(:checked)) > span, #entGroups > label.row:has(> input:not(:checked)) > span { color: var(--ink-dim); }
+  #marksUI > label.row:has(input:not(:checked)) .swatch, #entGroups > label.row:has(> input:not(:checked)) svg { opacity: .35; }
+  #marksUI > label.row:has(input:focus-visible), #entGroups > label.row:has(> input:focus-visible), #entGroups .duo label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 0; }
+
+  /* ───── à droite en haut : « Sous le sol » et la coupe, sur la même réglette ───── */
+  #sliceBar { right: 16px; top: 16px; width: 64px; padding: 8px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; }
+  #underBtn { margin-bottom: 6px; }
+  #underBtn::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 26px; height: 1px; margin-left: -13px; background: var(--line); }
+  #sliceBar .cut { display: grid; justify-items: center; gap: 3px; cursor: pointer; }
+  #sliceBar .cut small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; }
+  #sliceBar .cut:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  #sliceBar output { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* la coupe : trois bandes, une par niveau (Ciel, Surface, Profondeurs) */
+  #sliceRange { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 22px; height: min(calc(100vh - 260px), 360px); margin: 2px 0 0; background: none; cursor: ns-resize; }
+  #sliceRange::-webkit-slider-runnable-track { width: 6px; margin: 0 auto; border-radius: 6px;
+    background: linear-gradient(180deg, var(--sky) 0 22%, transparent 22% 23%, var(--leaf) 23% 66%, transparent 66% 67%, var(--ember) 67%); }
+  #sliceRange::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-left: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgb(14, 24, 22); }
+  #sliceRange:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* un bouton par niveau, en bulle à gauche du curseur, à sa hauteur ; ils apparaissent au survol de la réglette */
+  #sliceLevels { position: absolute; right: 100%; top: 0; bottom: 0; width: 112px; pointer-events: none; }
+  #sliceLevels[hidden] { display: none; }
+  #sliceBar:hover #sliceLevels, #sliceBar:has(:focus-visible) #sliceLevels { pointer-events: auto; }
+  #sliceLevels button { position: absolute; right: 9px; height: 26px; padding: 0 10px; font: inherit; font-size: 12px; white-space: nowrap; color: var(--ink); background: rgb(22, 34, 31); border: 1px solid rgba(190, 220, 200, .3); border-radius: 6px; cursor: pointer; opacity: 0; transform: translate(8px, -50%); transition: opacity .15s ease-out, transform .15s ease-out; }
+  #sliceLevels button::after { content: ""; position: absolute; left: 100%; top: 50%; width: 8px; height: 8px; background: inherit; border: inherit; border-left: 0; border-bottom: 0; border-radius: 0 2px 0 0; transform: translate(-4px, -50%) rotate(45deg); }
+  #sliceBar:hover #sliceLevels button, #sliceBar:has(:focus-visible) #sliceLevels button { opacity: 1; transform: translate(0, -50%); }
+  #sliceLevels button:nth-child(2) { transition-delay: .03s; }
+  #sliceLevels button:nth-child(3) { transition-delay: .06s; }
+  #sliceLevels button:hover { border-color: rgba(190, 220, 200, .6); }
+  #sliceLevels button[aria-pressed=true] { color: var(--accent); background: rgb(24, 52, 46); border-color: rgba(127, 227, 194, .55); }
+  @media (prefers-reduced-motion: reduce) { #sliceLevels button { transition: none; transform: translate(0, -50%); } }
+  #sliceLevels button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* sous le sol : l'état et les deux flèches, dans une bulle à gauche de la réglette */
+  #underKeys { position: absolute; right: calc(100% + 8px); top: 0; width: max-content; max-width: 260px; padding: 8px 10px; display: grid; gap: 6px; font-size: 12px; }
+  #underKeys[hidden] { display: none; }
+  #underKeys .row { margin: 0; }
+  #underState:empty { display: none; }
+  .steps { display: flex; gap: 4px; }
+  .steps button { width: 28px; height: 22px; padding: 0; font-size: 10px; line-height: 1; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; touch-action: none; }
+  .steps button:hover { border-color: rgba(190, 220, 200, .4); }
+  .steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  kbd { font: inherit; color: var(--ink); }
+
+  /* ───── en bas à droite : zoom, inclinaison, boussole (comme avant) ───── */
+  #instruments { right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; padding: 8px; }
+  #zoom { flex: none; width: 58px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 10px; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+  #zoom small { font-size: 9px; letter-spacing: .1em; }
+  #zoom b { font: 500 16px Consolas, "Cascadia Mono", ui-monospace, monospace; }
+  #zoom span { font-size: 10px; color: var(--ink-dim); }
+  .dial { flex: none; width: 58px; height: 58px; border-radius: 50%; padding: 0; cursor: pointer; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); touch-action: none; }
+  .dial:hover { border-color: rgba(190, 220, 200, .4); }
+  .dial:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dial svg { width: 100%; height: 100%; display: block; }
+  #tilt { border-radius: 10px; }
+  #tilt .lock { display: none; }
+  #tilt[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+  #tilt[aria-pressed=true] .lock { display: block; }
+
+  #help { position: fixed; left: max(368px, calc(50% - 290px)); top: 16px; padding: 7px 12px; color: var(--ink-dim); font-size: 12px; white-space: nowrap; transition: opacity .6s; }
+  #help.hidden { opacity: 0; pointer-events: none; }
+
+  /* ───── en bas au centre : la barre de Link ; le filtre des entités s'ouvre au-dessus ───── */
+  #centre { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2; }
+  #linkbar { position: static; display: flex; align-items: center; gap: 2px; padding: 6px 7px 6px 6px; }
+  #follow { display: flex; align-items: center; gap: 7px; margin-right: 6px; padding: 7px 14px; font: 500 12.5px "Segoe UI", system-ui, sans-serif; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  #follow:hover { color: var(--accent); border-color: rgba(127, 227, 194, .45); }
+  #follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #follow i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(190, 220, 200, .28); }
+  #follow.jeu i { background: #ffd95a; box-shadow: 0 0 6px rgba(255, 217, 90, .7); }
+  #follow[aria-pressed=true] { color: var(--accent); background: rgb(24, 52, 46); border-color: rgba(127, 227, 194, .55); }
+  #follow.attente i { animation: attente 1.2s ease-in-out infinite; }
+  @keyframes attente { 50% { opacity: .25; } }
+  #followModes { display: flex; gap: 2px; }
+  #followModes button { position: relative; width: 34px; height: 32px; padding: 0; display: grid; place-items: center; color: var(--ink-dim); background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
+  #followModes button::before { content: ""; position: absolute; inset: -7px -1px; }      /* zone de clic agrandie */
+  #followModes svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #followModes button:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+  #followModes button[aria-pressed=true], #followModes button[aria-expanded=true] { color: var(--accent); background: rgba(127, 227, 194, .14); border-color: rgba(127, 227, 194, .35); }
+  #followModes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #followModes .tip { position: absolute; left: 50%; bottom: calc(100% + 11px); transform: translateX(-50%); padding: 5px 9px 6px; border-radius: 6px; background: rgba(10, 18, 17, .95); border: 1px solid var(--line); color: var(--ink); font: 500 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  #followModes button:hover .tip, #followModes button:focus-visible .tip { opacity: 1; }
+  #followModes button[aria-expanded=true] .tip { opacity: 0; }
+  #followModes button.on::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  #entFilter { position: absolute; left: 50%; bottom: calc(100% + 10px); width: min(312px, calc(100vw - 32px)); max-height: calc(100vh - 120px); overflow-y: auto; transform: translateX(-50%); padding: 12px 14px; font: 400 13px "Segoe UI", system-ui, sans-serif; }
+  #entFilter[hidden] { display: none; }
+  #entFilter h2 { margin: 0 0 10px; }
+  #entFilter .field { display: block; margin: 0 0 5px; color: var(--ink-dim); font-size: 12px; }
+  #entFilter #entDistTip { margin-bottom: 10px; }
+  #entName { width: 100%; margin-bottom: 10px; padding: 6px 9px; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  #entName::placeholder { color: var(--ink-dim); opacity: .7; }
+  #entName:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #entGroups { padding-top: 8px; border-top: 1px solid var(--line); }
+  #entGroups > label.row > span { gap: 8px; }
+  #entGroups .row svg { flex: none; width: 14px; height: 14px; stroke: rgba(8, 14, 13, .9); stroke-width: 1.2; stroke-linejoin: round; }
+  #entGroups > label.row.sub { margin-left: 6px; padding-left: 16px; border-left: 1px solid var(--line); border-radius: 0 5px 5px 0; font-size: 12.5px; }
+  #entGroups .row.sub:not(label) { margin: 2px 0 0 6px; padding: 2px 6px 2px 16px; border-left: 1px solid var(--line); font-size: 12.5px; color: var(--ink-dim); }
+  #entGroups .row.sub:not(label) label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  /* dragons : petit tableau, une colonne « Dragon », une colonne « Trajet » */
+  #entGroups .row.duo { display: grid; grid-template-columns: 1fr 44px 44px; gap: 6px; color: var(--ink); }
+  #entGroups .row.duo span { display: flex; align-items: center; gap: 7px; }
+  #entGroups .row.duo i { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1.2px rgba(8, 14, 13, .9); }
+  #entGroups .row.duo label { justify-content: center; }
+  #entGroups .row.drh { padding-top: 0; padding-bottom: 0; }
+  #entGroups .row.drh:hover { background: none; }
+  #entGroups .drh small { margin: 0; padding: 0; text-align: center; font-size: 11px; }
+  #entGroups .row.duo.off { opacity: .5; }
+  #centre #entAll { display: block; margin-top: 10px; width: 100%; padding: 6px 10px; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  #centre #entAll:hover:not(:disabled) { color: var(--accent); }
+  #centre #entAll:disabled { color: var(--ink-dim); opacity: .55; cursor: default; }
+
+  /* ───── sur la carte ───── */
+  #marks { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .mk { position: absolute; left: 0; top: 0; will-change: transform; }
+  .mk-text { pointer-events: none; white-space: nowrap; color: #fbf7ea; letter-spacing: .02em;
+    text-shadow: 0 0 3px rgba(8, 16, 14, .95), 0 0 6px rgba(8, 16, 14, .8), 0 1px 1px rgba(8, 16, 14, .9); }
+  .mk-place1 { font: 600 13px Georgia, serif; letter-spacing: .12em; text-transform: uppercase; }
+  .mk-place2 { font: italic 12.5px Georgia, serif; }
+  .mk-place3 { font: italic 11.5px Georgia, serif; opacity: .92; }
+  .mk-icon { pointer-events: auto; display: flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 500 12px "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  .mk-icon img { flex: none; display: block; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .5)); -webkit-user-drag: none; user-select: none; }
+  .mk-well img, .mk-cave img, .mk-chasm img { filter: drop-shadow(0 0 1.5px rgba(255, 246, 220, .85)) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .45)); }
+  .mk-icon span { display: none; margin-left: 2px; padding: 1px 6px 2px; border-radius: 4px; background: rgba(10, 18, 17, .78); white-space: nowrap; }
+  .mk-icon.near span, .mk-icon:hover span, .mk-icon:focus-visible span, .mk-icon.sel span { display: block; }
+  .mk-icon:hover, .mk-icon.sel { z-index: 2; }
+  .mk-icon:focus-visible { outline: none; }
+  .mk-icon:focus-visible img, .mk-icon.sel img { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #fff); }
+  .mk-icon.done::before { content: ''; position: absolute; left: calc(var(--s, 30px) - 14px); top: calc(var(--s, 30px) - 14px); width: 13px; height: 13px; border-radius: 50%; z-index: 1; pointer-events: none;
+    background: #2a9d68 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3l2.3 2.3 4.5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
+    box-shadow: 0 0 0 1.5px rgba(8, 16, 14, .85); }
+  #ents, #entsTop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #entsTop { z-index: 2; }
+  #link { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; z-index: 3; }
+  #link svg { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .65)); }
+  #link circle { fill: rgba(255, 217, 90, .16); stroke: rgba(255, 217, 90, .7); stroke-width: 1.2; }
+  #link path.fleche { fill: #ffd95a; stroke: #2a2108; stroke-width: 1.5; stroke-linejoin: round; }
+  #link path.cone { stroke: rgba(255, 233, 163, .5); stroke-width: 1; stroke-linejoin: round; }
+  #link span { position: absolute; left: 0; top: 21px; transform: translateX(-50%); padding: 1px 6px 2px; border-radius: 4px; background: rgba(10, 18, 17, .78); color: #ffe9a3; font: 600 11.5px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  #link .tige, #link .ombre, #link .aile, #link span.haut { display: none; }
+  #link.vol .tige { display: inline; stroke: rgba(255, 240, 190, .9); stroke-width: 1.6; stroke-dasharray: 5 3; stroke-linecap: round; }
+  #link.vol .ombre { display: inline; fill: rgba(8, 14, 13, .5); stroke: rgba(255, 240, 190, .85); stroke-width: 1.3; }
+  #link.vol .aile { display: inline; fill: #fff3c2; stroke: #2a2108; stroke-width: 1.3; stroke-linejoin: round; }
+  #link.vol circle { fill: rgba(255, 217, 90, .08); stroke-dasharray: 3 3; }
+  #link.vol span { top: -37px; }
+  #link.vol span.haut { display: block; top: 0; color: #fff; font-variant-numeric: tabular-nums; }
+  #fatal { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; background: #0b1413; }
+  #fatal div { max-width: 460px; }
+  #fatal h2 { font: 600 17px Georgia, serif; color: var(--gold); margin: 0 0 8px; }
+
+  @media (max-width: 1080px) { #help { display: none; } }
+  /* fenêtre étroite : la colonne se resserre, la barre de Link passe à gauche des instruments */
+  @media (max-width: 760px) {
+    #title { width: calc(100vw - 112px); }
+    .fly { width: calc(100vw - 168px); max-height: calc(100vh - 128px - 160px); }      /* s'arrête au-dessus de la position et des FPS */
+    #foot { right: 240px; bottom: 72px; }      /* au-dessus de la barre de Link, à gauche des instruments */
+    #centre { z-index: 4; }      /* le filtre des entités s'ouvre par-dessus les panneaux */
+    #centre { left: 16px; transform: none; }
+    #entFilter { left: 0; transform: none; }
+    #instruments { bottom: 76px; }
+  }
+</style>
+<!-- option « Style pierre et laiton » : feuille chargée seulement quand l'option est cochée -->
+<link id="laitonCss" rel="stylesheet" href="laiton.css">
+<script>document.getElementById('laitonCss').disabled = !document.documentElement.classList.contains('laiton');</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Carte 3D d'Hyrule"></canvas>
+
+<div id="marks"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-place" viewBox="0 0 16 16"><path d="M3 4h10M8 4v9M5.5 13h5" fill="none" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+  <div id="title" class="panel">
+    <div class="bar">
+      <h1 title="Revenir à la vue d'ensemble (touche Début)">Hyrule</h1>
+      <button id="home" class="ib" type="button" title="Revenir à la vue d'ensemble (touche Début)" aria-label="Vue d'ensemble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg></button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg>
+      <input id="search" type="search" placeholder="Rechercher un lieu…" aria-label="Rechercher un lieu" autocomplete="off" spellcheck="false" disabled>
+      <ul id="results" role="listbox" aria-label="Lieux trouvés" hidden></ul>
+    </div>
+  </div>
+
+  <nav id="rail" class="panel" aria-label="Outils">
+    <button class="ib" type="button" data-fly="flyDisplay" aria-expanded="false" aria-controls="flyDisplay" title="Affichage" aria-label="Affichage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+    <button class="ib" type="button" data-fly="flyMarks" aria-expanded="false" aria-controls="flyMarks" title="Repères" aria-label="Repères"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10.5" r="2.3"/></svg></button>
+  </nav>
+
+  <section id="flyDisplay" class="panel fly" aria-label="Affichage" hidden>
+    <h2 class="sec">Affichage</h2>
+    <label class="slider" title="Mélange les couleurs calculées par la 3D avec l'image de la carte 2D du jeu">
+      <div class="row"><span>Mélange des couleurs</span><output id="blendOut">80 %</output></div>
+      <input id="blend" type="range" min="0" max="1" step="0.01" value="0.8">
+      <div class="row ends"><span>Couleur 3D</span><span>Carte 2D</span></div>
+    </label>
+    <label class="row check" title="Bâtiments, ruines et ponts du jeu"><span>Structures <small id="structState" class="etat"></small></span><input id="structures" type="checkbox" checked></label>
+    <label class="row check" title="Rochers et falaises posés sur le relief"><span>Rochers</span><input id="rocks" type="checkbox" checked></label>
+    <label class="row check" title="Arbres du jeu, feuillage compris"><span>Arbres</span><input id="trees" type="checkbox" checked></label>
+    <label class="row check" title="Vu de près depuis les îles du ciel, le sol en dessous est flouté et dessiné plus grossièrement (plus rapide)"><span>Flou sous le ciel</span><input id="skyBlur" type="checkbox" checked></label>
+    <label class="row check" title="Pendant le suivi, quand le relief cache Link : ouvre une fenêtre ronde dans le relief et recule l'œil pour la voir en entier. Décochée, la vue ne change pas"><span>Bulle X-Ray</span><input id="linkWin" type="checkbox" checked></label>
+
+    <h2 class="sec">Soleil</h2>
+    <label class="slider">
+      <div class="row"><span>Heure du soleil</span><output id="sunOut">15 h</output></div>
+      <input id="sun" type="range" min="6" max="20" step="0.25" value="15">
+    </label>
+    <label class="row check" title="Le relief, les bâtiments et les arbres projettent leur ombre selon l'heure du soleil"><span>Ombres du soleil</span><input id="hdShadow" type="checkbox"></label>
+
+    <h2 class="sec">Haute définition</h2>
+    <label class="row check" title="Bâtiments, rochers et arbres au détail maximal du jeu : trois fois plus de triangles vus de près, 830 Mo à charger"><span>Modèles détaillés <small id="hdState" class="etat"></small></span><input id="hdModels" type="checkbox"></label>
+    <label class="row check" title="Les bâtiments, les rochers et les arbres portent les vraies textures du jeu au lieu d'une couleur unie par matériau ; les feuillages sont découpés feuille par feuille"><span>Vraies textures <small id="texState" class="etat"></small></span><input id="hdTex" type="checkbox"></label>
+
+    <h2 class="sec">Apparence</h2>
+    <label class="row check" title="Panneaux de pierre verte bordés de laiton, au lieu des panneaux sombres translucides"><span>Style pierre et laiton</span><input id="laiton" type="checkbox"></label>
+  </section>
+
+  <section id="flyMarks" class="panel fly" aria-label="Repères" hidden>
+    <h2 class="sec">Repères</h2>
+    <div id="marksSection" hidden>
+      <label class="row check" title="Après un clic sur un repère, la caméra tourne autour de lui"><span>Orbite autour du repère choisi</span><input id="orbit" type="checkbox" checked></label>
+      <div id="gameBox" hidden>
+        <h2 class="sec">Ma partie</h2>
+        <div class="seg" role="group" aria-label="Montrer selon la partie en cours">
+          <button type="button" data-mode="all" aria-pressed="true">Tout</button>
+          <button type="button" data-mode="todo" aria-pressed="false">À faire</button>
+          <button type="button" data-mode="done" aria-pressed="false">Fait</button>
+        </div>
+        <p id="gameInfo"></p>
+        <div id="stampBox">
+          <p class="sub">Poser un tampon dans le jeu</p>
+          <div id="stampPick" role="group" aria-label="Tampon à poser dans le jeu"></div>
+          <p id="stampInfo" role="status"></p>
+          <button id="stampDrop" type="button" hidden>Retirer ce tampon du jeu</button>
+        </div>
+      </div>
+      <h2 class="sec">Repères affichés</h2>
+      <div id="marksUI"></div>
+    </div>
+  </section>
+
+  <div id="foot">
+    <div id="coords" class="panel" title="Coordonnées sous le curseur, comme sur la carte du jeu">
+      <div><span>X</span><b id="cx">—</b></div>
+      <div><span>Y</span><b id="cy">—</b></div>
+      <div><span>ALT</span><b id="cz">—</b></div>
+    </div>
+    <div id="status" class="panel"><span id="statusText"></span><span id="spin" role="img" aria-label="Chargement des tuiles" title="Chargement des tuiles"></span><span id="perf" title="Images par seconde, mesurées pendant que la vue bouge"></span></div>
+  </div>
+
+<div id="sliceBar" class="panel">
+  <label id="underBtn" class="ib" title="Sous le sol : perce le relief autour du point visé pour montrer l'intérieur des grottes ; la vue descend d'elle-même sur le sol de la grotte">
+    <input id="under" type="checkbox" class="vh" aria-label="Sous le sol">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7h19M5 20.5c0-5.5 3-9 7-9s7 3.5 7 9M10 20.5c0-2.5.8-4 2-4s2 1.5 2 4"/></svg>
+  </label>
+  <label class="cut" title="Coupe horizontale : rase tout ce qui dépasse une altitude ; la matière coupée est pleine, les grottes y font des trous"><small>Coupe</small><input id="slice" type="checkbox"></label>
+  <output id="sliceOut" for="sliceRange">—</output>
+  <input id="sliceRange" type="range" min="0" max="1000" step="1" value="1000" aria-label="Hauteur de la coupe horizontale" title="Hauteur de la coupe horizontale : tout en haut, rien n'est coupé">
+  <div id="sliceLevels" role="group" aria-label="Niveau à découvert" hidden>
+    <button type="button" data-level="ciel" aria-pressed="false" title="Monter au Ciel : rien n'est coupé, la vue se pose sur les îles (touche Espace pour monter d'un niveau)">Ciel</button>
+    <button type="button" data-level="surface" aria-pressed="false" title="Aller à la Surface : les îles du ciel sont retirées, la vue se pose sur le sol">Surface</button>
+    <button type="button" data-level="prof" aria-pressed="false" title="Descendre aux Profondeurs : la Surface est retirée (touche C pour descendre d'un niveau)">Profondeurs</button>
+  </div>
+  <div id="underKeys" class="panel" hidden>
+    <small id="underState"></small>
+    <div class="row">
+      <span>Monter / descendre <small><kbd>Espace</kbd> / <kbd>C</kbd></small></span>
+      <span class="steps"><button id="underDown" type="button" title="Descendre le point visé (C, ou Maj + molette)" aria-label="Descendre le point visé">▼</button><button id="underUp" type="button" title="Monter le point visé (Espace, ou Maj + molette)" aria-label="Monter le point visé">▲</button></span>
+    </div>
+  </div>
+</div>
+
+<div id="instruments" class="panel">
+  <div id="zoom" title="Niveau de zoom : 0 = vue la plus large, +1 chaque fois que la distance au point visé est divisée par deux. Dessous : cette distance."><small>ZOOM</small><b id="zoomOut">—</b><span id="zoomDist">—</span></div>
+  <button id="tilt" class="dial" aria-pressed="false" title="Inclinaison de la vue : cliquer pour la verrouiller, glisser pour la régler" aria-label="Inclinaison de la vue">
+    <svg viewBox="0 0 58 58" aria-hidden="true">
+      <path d="M10 48H46M10 48V12" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/>
+      <path d="M46 48A36 36 0 0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/>
+      <path d="M41.2 30 43.8 28.5M35.5 22.5 37.6 20.4M28 16.8 29.5 14.2" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
+      <line id="tiltNeedle" x1="10" y1="48" x2="35.5" y2="22.5" stroke="#e2725b" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="10" cy="48" r="2.4" fill="currentColor"/>
+      <text id="tiltOut" x="54" y="55" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="currentColor">45°</text>
+      <path class="lock" d="M44.5 9.5V7.6a3 3 0 0 1 6 0V9.5M43 9.5h9v6.5h-9Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button id="compass" class="dial" title="Remettre le nord en haut" aria-label="Remettre le nord en haut">
+    <svg viewBox="0 0 56 56" aria-hidden="true">
+      <g id="needle">
+        <polygon points="28,9 33,28 28,25 23,28" fill="#e2725b"/>
+        <polygon points="28,47 33,28 28,31 23,28" fill="currentColor" opacity=".55"/>
+        <text x="28" y="8.5" text-anchor="middle" font-size="7" font-family="Georgia, serif" fill="currentColor">N</text>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<div id="help" class="panel"><kbd>Clic gauche</kbd> déplacer · <kbd>clic droit</kbd> tourner · <kbd>molette</kbd> zoomer · <kbd>double-clic</kbd> s'approcher · <kbd>ZQSD</kbd> se déplacer (<kbd>Maj</kbd> plus vite)<span id="helpLevels"> · <kbd>Espace</kbd> / <kbd>C</kbd> changer de niveau</span></div>
+
+<div id="centre">
+  <div id="linkbar" class="panel" role="group" aria-label="Jeu en direct">
+    <button id="follow" type="button" aria-pressed="false"><i></i><span>Suivre Link</span></button>
+    <div id="followModes" role="group" aria-label="Affichage du jeu en direct">
+      <button id="fCone" type="button" aria-pressed="false" aria-label="Afficher le cône de vue du jeu" aria-describedby="tipCone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="19" r="2"/><path d="M10.6 15.4 5 6.2a12 12 0 0 1 14 0l-5.6 9.2"/></svg><span class="tip" id="tipCone" role="tooltip">Afficher le cône de vue du jeu</span></button>
+      <button id="fTurn" type="button" aria-pressed="false" aria-label="Tourner la carte avec la caméra du jeu" aria-describedby="tipTurn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 3.5v4.2h-4.2"/><path d="m12 7.8 2.2 4.2-2.2 4.2-2.2-4.2Z"/></svg><span class="tip" id="tipTurn" role="tooltip">Tourner la carte avec la caméra du jeu</span></button>
+      <button id="fMirror" type="button" aria-pressed="false" aria-label="Voir comme dans le jeu (vue miroir)" aria-describedby="tipMirror"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="tip" id="tipMirror" role="tooltip">Voir comme dans le jeu (vue miroir)</span></button>
+      <button id="fEnts" type="button" aria-pressed="false" aria-label="Afficher les entités du jeu" aria-describedby="tipEnts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3.8 11 7.3 7.5 10.8 4 7.3Z"/><circle cx="17" cy="9.5" r="3"/><rect x="8.5" y="14.5" width="5.6" height="5.6" rx="1.2"/></svg><span class="tip" id="tipEnts" role="tooltip">Afficher les entités du jeu</span></button>
+      <button id="fFilter" type="button" aria-expanded="false" aria-controls="entFilter" aria-label="Filtrer les entités" aria-describedby="tipFilter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16l-6.3 7.3v5.4l-3.4 1.7v-7.1Z"/></svg><span class="tip" id="tipFilter" role="tooltip">Filtrer les entités</span></button>
+    </div>
+  </div>
+  <div id="entFilter" class="panel" role="group" aria-labelledby="entFilterTitle" hidden>
+    <h2 id="entFilterTitle" class="sec">Entités affichées</h2>
+    <label class="field" for="entName">Nom contient</label>
+    <input id="entName" type="search" autocomplete="off" spellcheck="false" placeholder="bokoblin, pomme…">
+    <div id="entGroups"></div>
+    <button id="entAll" type="button">Tout afficher</button>
+  </div>
+</div>
+
+<div id="fatal"><div><h2 id="fatalTitle"></h2><p id="fatalText"></p></div></div>
+
+<script src="app.js"></script>
+<script src="structures.js"></script>
+<script src="grottes.js"></script>
+<script src="dragons.js"></script>
+<script src="reperes.js"></script>
+<script src="suivi.js"></script>
+<script>
+// Une seule carte est proposée : « Tout » (les trois niveaux empilés). Les cartes séparées ne s'ouvrent plus que par
+// l'adresse (?carte=surface, ?carte=ciel, ?carte=profondeurs), pour le dépannage.
+if (LAYER_ID !== 'tout') document.title += ' · ' + LAYER.name;
+</script>
+<script>
+// Barre d'outils : un bouton ouvre son panneau (un seul à la fois, mémorisé), un second clic le referme.
+(function () {
+  const buttons = [...document.querySelectorAll('#rail button')];
+  const open = id => {
+    for (const b of buttons) {
+      const on = b.dataset.fly === id;
+      b.setAttribute('aria-expanded', on);
+      document.getElementById(b.dataset.fly).hidden = !on;
+    }
+    try { localStorage.setItem('carte3d.panneau', id || ''); } catch (e) { /* stockage indisponible */ }
+  };
+  for (const b of buttons) b.addEventListener('click', () => open(b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.fly));
+  // Échap referme le panneau quand on est dedans
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !e.target.closest || !e.target.closest('.fly, #rail')) return;
+    const b = buttons.find(x => x.getAttribute('aria-expanded') === 'true');
+    if (b) { open(null); b.focus(); }
+  });
+  let saved = null;
+  try { saved = localStorage.getItem('carte3d.panneau'); } catch (e) { /* stockage indisponible */ }
+  // anciens panneaux : « Soleil » est dans Affichage, « Sous le sol » sur la réglette de coupe
+  if (saved === 'flySun' || saved === 'flyUnder') saved = 'flyDisplay';
+  if (saved && buttons.some(b => b.dataset.fly === saved)) open(saved);
+  // pastille sur « Sous le sol » quand il est en route
+  const under = document.getElementById('under'), btn = document.getElementById('underBtn');
+  const badge = () => btn.classList.toggle('on', under.checked);
+  under.addEventListener('change', badge); badge();
+  // option « Style pierre et laiton »
+  const laiton = document.getElementById('laiton'), css = document.getElementById('laitonCss');
+  laiton.checked = document.documentElement.classList.contains('laiton');
+  laiton.addEventListener('change', () => {
+    document.documentElement.classList.toggle('laiton', laiton.checked);
+    css.disabled = !laiton.checked;
+    try { localStorage.setItem('carte3d.style', laiton.checked ? 'laiton' : ''); } catch (e) { /* stockage indisponible */ }
+    window.dispatchEvent(new Event('resize'));      // la réglette de coupe change de taille : ses boutons de niveau se recalent
+  });
+})();
+</script>
+</body>
+</html>

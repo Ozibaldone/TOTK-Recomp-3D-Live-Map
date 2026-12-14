@@ -1,0 +1,129 @@
+/* Option « Style pierre et laiton » (case dans Affichage › Apparence) : chargée après le style de base et activée seulement
+   quand l'option est cochée. Plaques de pierre verte opaques, double filet de laiton, coins coupés ; les interrupteurs
+   allumés prennent la couleur du niveau. Aucun flou d'arrière-plan : les plaques sont pleines. */
+:root {
+  --stone: #163a31; --stone-hi: #1f4a3f; --stone-deep: #0e2721;
+  --brass: #c8a35a; --brass-hi: #e9cf8e; --brass-dim: rgba(200, 163, 90, .38);
+  --ivory: #f2ead3; --sage: #a7bba5; --ink-d: #1b1609;
+  --ink: var(--ivory); --ink-dim: var(--sage); --line: var(--brass-dim); --accent: var(--brass-hi); --gold: var(--brass-hi);
+  --lvl: var(--leaf);
+  --plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M7 .5H23L29.5 7V23L23 29.5H7L.5 23V7Z' fill='%23163a31' stroke='%23c8a35a'/%3E%3Cpath d='M8.2 3.5H21.8L26.5 8.2V21.8L21.8 26.5H8.2L3.5 21.8V8.2Z' fill='none' stroke='%23c8a35a' stroke-opacity='.32'/%3E%3C/svg%3E");
+  --plate-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M7 .5H23L29.5 7V23L23 29.5H7L.5 23V7Z' fill='%23c8a35a' stroke='%23e9cf8e'/%3E%3Cpath d='M8.2 3.5H21.8L26.5 8.2V21.8L21.8 26.5H8.2L3.5 21.8V8.2Z' fill='none' stroke='%231b1609' stroke-opacity='.3'/%3E%3C/svg%3E");
+  --plate-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 .5H12L15.5 4V12L12 15.5H4L.5 12V4Z' fill='%230e2721' stroke='%23c8a35a' stroke-opacity='.55'/%3E%3C/svg%3E");
+  --plate-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 .5H12L15.5 4V12L12 15.5H4L.5 12V4Z' fill='%23c8a35a' stroke='%23e9cf8e'/%3E%3C/svg%3E");
+}
+/* couleur du niveau où l'on se trouve (grottes.js note le niveau dans #sliceLevels[data-now]) */
+html:has(#sliceLevels[data-now=prof]) { --lvl: var(--ember); }
+html:has(#sliceLevels[data-now=ciel]) { --lvl: var(--sky); }
+html, body { font: 400 13.5px/1.4 Bahnschrift, "Segoe UI", sans-serif; font-stretch: 92%; }
+:focus-visible { outline-color: var(--brass-hi); }
+
+/* plaques */
+.panel { background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--plate) 10 fill / 10px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#title h1 { font: italic 600 24px/1 "Sitka Banner", Sitka, Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--brass-hi); }
+h2.sec, #entFilter h2 { display: flex; align-items: center; gap: 9px; font: italic 600 15.5px/1 "Sitka Subheading", Sitka, Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--brass-hi); }
+h2.sec::after { content: ""; flex: 1; height: 7px; background: linear-gradient(var(--brass-dim), var(--brass-dim)) left center / calc(100% - 9px) 1px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M3.5 0 7 3.5 3.5 7 0 3.5Z' fill='%23c8a35a'/%3E%3C/svg%3E") right center / 7px no-repeat; }
+.search input, #entName { background: var(--stone-deep); border: 1px solid var(--brass-dim); border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.search input:focus-visible, #entName:focus-visible { outline: none; border-color: var(--brass-hi); }
+#results { background: var(--stone); border: 1px solid var(--brass-dim); border-radius: 0; }
+#results li { border-radius: 0; }
+#results li.active, #results li:hover { background: var(--stone-hi); }
+#entFilter .field, #sliceBar .cut small, #zoom small, #coords span { font: italic 12px "Sitka Small", Sitka, serif; letter-spacing: 0; text-transform: none; color: var(--brass-hi); }
+#coords, #zoom b { font-family: Bahnschrift, sans-serif; }
+#zoom b { font-size: 18px; font-weight: 600; }
+#foot { border-top-color: var(--brass-dim); }
+
+/* boutons */
+.ib, .tabs button, #followModes button { border-radius: 0; }
+.ib:hover, .tabs button:hover, #followModes button:hover { color: var(--ivory); background: none; border-image: var(--plate-sm) 5 fill / 5px; }
+.ib[aria-pressed=true], .ib[aria-expanded=true], label.ib:has(input:checked), .tabs button[aria-selected=true],
+#followModes button[aria-pressed=true], #followModes button[aria-expanded=true] { color: var(--ink-d); background: none; border-color: transparent; border-image: var(--plate-on) 5 fill / 5px; }
+.tabs button { border-image: var(--plate-sm) 5 fill / 5px; }
+.tabs button[aria-selected=true] { font-weight: 600; }
+.ib.on::after, #followModes button.on::after { border-radius: 0; background: var(--lvl); transform: rotate(45deg); }
+#follow { color: var(--ivory); background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--plate) 10 fill / 10px; font: 500 13px Bahnschrift, sans-serif; }
+#follow:hover { color: var(--brass-hi); }
+#follow[aria-pressed=true] { color: var(--ink-d); background: none; font-weight: 600; border-image: var(--plate-gold) 10 fill / 10px; }
+#follow i { border-radius: 0; transform: rotate(45deg); }
+#follow[aria-pressed=true] i { background: var(--ink-d); box-shadow: 0 0 0 2px rgba(255, 245, 210, .55); }
+#followModes .tip, #stampPick .tip { background: var(--stone-deep); border: 1px solid var(--brass-dim); border-radius: 0; }
+.seg { padding: 3px; background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--plate-sm) 5 fill / 5px; }
+.seg button { border-radius: 0; }
+.seg button:hover { background: var(--stone-hi); }
+.seg button[aria-pressed="true"] { color: var(--ink-d); font-weight: 600; background: var(--brass); }
+#stampPick button { background: none; border-radius: 0; border-image: var(--plate-sm) 5 fill / 5px; }
+#stampPick button:hover { background: none; }
+#stampPick button[aria-pressed="true"] { border-image: var(--plate-on) 5 fill / 5px; }
+#stampDrop, #centre #entAll, .steps button { color: var(--brass-hi); background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--plate-sm) 5 fill / 5px; }
+
+/* interrupteurs : boîtier hexagonal, curseur en losange (lignes à œil exceptées) */
+input[type=checkbox]:not(.vh) { appearance: none; position: relative; width: 34px; height: 16px; cursor: pointer; border: 0; border-radius: 0; transition: none;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='16'%3E%3Cpath d='M7.3.5H26.7L33.4 8 26.7 15.5H7.3L.6 8Z' fill='none' stroke='%23c8a35a' stroke-opacity='.75'/%3E%3C/svg%3E") center / 100% 100% no-repeat, var(--stone-deep); }
+input[type=checkbox]:not(.vh)::before { content: ""; border-radius: 0; transform: none; position: absolute; left: 5px; top: 3px; width: 10px; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 .3 9.7 5 5 9.7.3 5Z' fill='%23a7bba5'/%3E%3C/svg%3E") center / 100% no-repeat; }
+input[type=checkbox]:not(.vh):checked { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='16'%3E%3Cpath d='M7.3.5H26.7L33.4 8 26.7 15.5H7.3L.6 8Z' fill='none' stroke='%23e9cf8e'/%3E%3C/svg%3E") center / 100% 100% no-repeat, var(--lvl); }
+input[type=checkbox]:not(.vh):checked::before { transform: none; left: 17px; top: 1px; width: 14px; height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 .5 9.5 5 5 9.5.5 5Z' fill='%230e2721' stroke='%23e9cf8e' stroke-width='.8'/%3E%3C/svg%3E"); }
+#sliceBar .cut input { width: 26px; height: 13px; clip-path: polygon(5.5px 0, calc(100% - 5.5px) 0, 100% 50%, calc(100% - 5.5px) 100%, 5.5px 100%, 0 50%); }
+#sliceBar .cut input::before { left: 4px; top: 2.5px; width: 8px; height: 8px; }
+#sliceBar .cut input:checked::before { left: 13px; top: 1px; width: 11px; height: 11px; }
+/* yeux : on garde le masque, sans boîtier */
+#marksUI > label.row > input, #entGroups > label.row:is(.sub, :has(> span > svg)) > input, #entGroups .duo input { width: 22px; height: 20px; clip-path: none; background: currentColor; color: var(--brass-hi); }
+#marksUI > label.row > input::before, #entGroups > label.row:is(.sub, :has(> span > svg)) > input::before, #entGroups .duo input::before { content: none; }
+#marksUI > label.row > input:not(:checked), #entGroups > label.row:is(.sub, :has(> span > svg)) > input:not(:checked), #entGroups .duo input:not(:checked) { color: var(--sage); }
+#marksUI > label.row:hover, #entGroups > label.row:hover, #entGroups .duo:hover { background: var(--stone-hi); border-radius: 0; }
+#entGroups { border-top-color: var(--brass-dim); }
+#entGroups .drh small { font: italic 11.5px "Sitka Small", Sitka, serif; color: var(--brass-hi); }
+#entGroups > label.row.sub, #entGroups .row.sub:not(label) { border-left-color: var(--brass-dim); }
+
+/* réglettes */
+.fly input[type=range], #entFilter input[type=range] { appearance: none; height: 16px; background: none; cursor: pointer; }
+.fly input[type=range]::-webkit-slider-runnable-track, #entFilter input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--stone-deep); border: 1px solid var(--brass-dim); }
+.fly input[type=range]::-webkit-slider-thumb, #entFilter input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6.5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 .5 13.5 7 7 13.5 .5 7Z' fill='%23e9cf8e' stroke='%231b1609'/%3E%3C/svg%3E") center / 14px no-repeat; }
+#sliceRange::-webkit-slider-runnable-track { width: 8px; border-radius: 8px; background: linear-gradient(180deg, var(--sky) 0 22%, var(--stone) 22% 23%, var(--leaf) 23% 66%, var(--stone) 66% 67%, var(--ember) 67%); }
+#sliceRange::-webkit-slider-thumb { width: 22px; height: 10px; margin-left: -7px; border-radius: 5px; background: var(--brass-hi); box-shadow: 0 0 0 2px var(--stone), 0 0 0 3px var(--brass); }
+#sliceOut { color: var(--lvl); font-weight: 600; }
+#underBtn::after { background: var(--brass-dim); }
+#sliceLevels button { color: var(--ivory); background: var(--stone); border: 1px solid var(--brass-dim); border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+#sliceLevels button::after { display: none; }
+#sliceLevels button::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--c); }
+#sliceLevels [data-level=ciel] { --c: var(--sky); } #sliceLevels [data-level=surface] { --c: var(--leaf); } #sliceLevels [data-level=prof] { --c: var(--ember); }
+#sliceLevels button[aria-pressed=true] { color: var(--ink-d); font-weight: 600; background: var(--c); border-color: var(--c); }
+#sliceLevels button[aria-pressed=true]::before { background: var(--ink-d); }
+
+/* instruments */
+#zoom, .dial { background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--plate-sm) 5 fill / 5px; }
+.dial { border-radius: 50%; border-image: none; background: var(--stone-deep); border-color: var(--brass); }
+#tilt { border-radius: 0; background: none; border-color: transparent; border-image: var(--plate-sm) 5 fill / 5px; }
+#tilt[aria-pressed=true] { color: var(--brass-hi); border-image: var(--plate-on) 5 fill / 5px; color: var(--ink-d); }
+#needle polygon:first-child, #tiltNeedle { fill: var(--brass-hi); stroke: var(--brass-hi); }
+
+/* sur la carte */
+.mk-place1 { font: 600 15px "Sitka Subheading", Sitka, Georgia, serif; letter-spacing: .05em; text-transform: none; }
+.mk-place2 { font: italic 13.5px "Sitka Text", Sitka, Georgia, serif; }
+.mk-place3 { font: italic 12.5px "Sitka Small", Sitka, Georgia, serif; }
+.mk-icon span { padding: 2px 8px 3px; color: var(--ivory); font: 500 13px Bahnschrift, sans-serif; background: var(--stone); border: 1px solid var(--brass-dim); border-radius: 0; clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
+#link circle { fill: rgba(233, 207, 142, .16); stroke: rgba(233, 207, 142, .75); }
+#link path.fleche { fill: var(--brass-hi); stroke: var(--ink-d); }
+#link span { color: var(--brass-hi); font: 600 12.5px Bahnschrift, sans-serif; background: var(--stone); border: 1px solid var(--brass-dim); border-radius: 0; }
+
+/* menu du clic droit */
+#goMenu { font-family: Bahnschrift, "Segoe UI", sans-serif; }
+#goMenu .ctx-item { border-radius: 0; font: 500 13px Bahnschrift, "Segoe UI", sans-serif; }
+#goMenu .ctx-item:hover, #goMenu .ctx-item:focus-visible { color: var(--brass-hi); background: var(--stone-hi); }
+#goMenu :focus-visible { outline-color: var(--brass-hi); }
+#goMenu .ctx-sep { background: linear-gradient(90deg, transparent, var(--brass-dim) 18%, var(--brass-dim) 82%, transparent); }
+#goMenu .ctx-head strong { font: italic 600 16px/1.2 "Sitka Subheading", Sitka, Georgia, serif; color: var(--brass-hi); }
+#goMenu .ctx-head small, #goMenu .ctx-label { font: italic 12px "Sitka Small", Sitka, serif; color: var(--sage); }
+#goMenu .ctx-grid button { border-radius: 0; background: none; border-image: var(--plate-sm) 5 fill / 5px; }
+#goMenu .ctx-grid button:hover, #goMenu .ctx-grid button:focus-visible { background: none; border-image: var(--plate-on) 5 fill / 5px; }
+#goMenu .ctx-grid button > span { color: var(--brass-hi); font: 500 12px Bahnschrift, sans-serif; }
+#goMenu .quest { border-radius: 0; }
+#goMenu .quest[data-state=now] { background: rgba(200, 163, 90, .14); box-shadow: inset 3px 0 0 var(--brass-hi); }
+#goMenu .quest[data-state=now] b::after { border-radius: 0; background: var(--brass); color: var(--ink-d); font: 600 11px Bahnschrift, sans-serif; }
+#goMenu .quest p { color: var(--sage); }
+#goMenu .ctx-status { border-top-color: var(--brass-dim); font: italic 12px "Sitka Small", Sitka, serif; color: var(--sage); }
+#goMenu .ctx-status.err, #goMenu .ctx-item[data-act=drop] { color: #f0b39c; }

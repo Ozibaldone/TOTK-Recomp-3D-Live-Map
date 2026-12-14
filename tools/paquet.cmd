@@ -20,6 +20,7 @@ for %%F in (index.html app.js dragons.js grottes.js reperes.js structures.js sui
   copy /y "%P%\site\%%F" "%Z%\site\" >nul || exit /b 1
 )
 copy /y "%P%\README.md" "%Z%\" >nul || exit /b 1
+copy /y "%P%\README.fr.md" "%Z%\" >nul
 copy /y "%P%\fabriquer.cmd" "%Z%\" >nul || exit /b 1
 copy /y "%P%\Lancer la carte 3D.cmd" "%Z%\" >nul || exit /b 1
 if exist "%Z%\site\data" ( echo site\data ne doit pas etre dans le paquet. & exit /b 1 )

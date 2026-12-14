@@ -36,6 +36,7 @@ echo == Code de la carte
 for %%F in ("%P%\site\*.html" "%P%\site\*.js" "%P%\site\*.css") do ( copy /y "%%~fF" "%Z%\site\" >nul || exit /b 1 )
 if exist "%Z%\site\data" ( echo site\data ne doit pas etre dans l'installateur. & exit /b 1 )
 if exist "%P%\README.md" copy /y "%P%\README.md" "%Z%\" >nul
+if exist "%P%\README.fr.md" copy /y "%P%\README.fr.md" "%Z%\" >nul
 if exist "%P%\LICENSE" copy /y "%P%\LICENSE" "%Z%\" >nul
 
 rem libzstd (licence BSD, redistribuable avec sa licence) : celle de tools\ si elle y est, sinon celle de Git for Windows.

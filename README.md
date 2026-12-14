@@ -1,114 +1,116 @@
-# Carte 3D de Hyrule (Tears of the Kingdom)
+# Hyrule 3D Map (Tears of the Kingdom)
 
-Carte en 3D, dans le navigateur, des trois couches du jeu : Surface, ciel et Profondeurs. Elle montre le relief, les
-bâtiments, les arbres, l'eau, les grottes, les repères du jeu (sanctuaires, tours, Korogus, donneurs de quêtes…) et
-les dragons sur leur trajet. Quand le jeu tourne, elle peut aussi suivre Link en direct et afficher votre progression.
+**English** · [Français](README.fr.md)
 
-**Ce dépôt ne contient que du code.** Aucune donnée du jeu n'y est incluse : la carte se fabrique sur votre machine, à
-partir de **vos propres fichiers du jeu**.
+A 3D map of the game's three layers, in your browser: Surface, Sky and Depths. It shows the terrain, buildings,
+trees, water, caves, the game's map markers (shrines, towers, Koroks, quest givers…) and the dragons on their routes.
+While the game is running, it can also follow Link live and show your progress.
 
-## Ce qu'il faut
+**This repository contains code only.** No game data is included: the map is built on your machine, from **your own
+game files**.
 
-- Windows 10 ou 11, 64 bits, et un navigateur récent (WebGL 2).
-- **Le portage PC du jeu, version 1.4.3** (le `totk.exe` dont l'installeur produit `romfs\romfs.bin` et
-  `romfs\index.json`). C'est le seul format pris en charge : pas de lecture directe d'un dump Switch.
-- Environ 5 Go d'espace libre.
+## Requirements
 
-## Installer la carte
+- Windows 10 or 11, 64-bit, and a recent browser (WebGL 2).
+- **The PC port of the game, version 1.4.3** (the `totk.exe` whose installer produces `romfs\romfs.bin` and
+  `romfs\index.json`). This is the only supported format: Switch dumps are not read directly.
+- About 5 GB of free disk space.
 
-1. Téléchargez **`Carte3DHyrule-win-Setup.exe`** dans les publications (Releases) du dépôt et lancez-le. Il installe la
-   carte dans votre dossier utilisateur, sans droits d'administrateur, et pose un raccourci « Carte 3D d'Hyrule » sur
-   le bureau et dans le menu Démarrer. Windows peut avertir que le programme n'est pas signé (SmartScreen) :
-   « Informations complémentaires », puis « Exécuter quand même ».
-2. Au premier lancement, la carte vous demande de choisir `totk.exe`, puis fabrique ses données à partir de vos fichiers
-   du jeu, avec une barre d'avancement (5 à 15 minutes, 4,5 Go). Elle s'ouvre ensuite dans votre navigateur ; les fois
-   suivantes, elle s'ouvre directement.
-3. Laissez la petite fenêtre « Carte 3D d'Hyrule » ouverte pendant que vous utilisez la carte : la fermer arrête la carte.
+## Install the map
 
-Si une étape échoue, la fenêtre dit pourquoi et garde le journal complet (`work\fabrication.log`) ; « Réessayer »
-reprend où elle s'était arrêtée.
+1. Download **`Carte3DHyrule-win-Setup.exe`** from the repository's [Releases](../../releases/latest) and run it. It
+   installs the map in your user folder, without administrator rights, and adds a shortcut to the desktop and the
+   Start menu. Windows may warn that the program is not signed (SmartScreen): click "More info", then "Run anyway".
+2. On first launch, the map asks you to pick `totk.exe`, then builds its data from your game files, with a progress
+   bar (5 to 15 minutes, 4.5 GB). It then opens in your browser; from then on it opens straight away.
+3. Keep the small launcher window open while you use the map: closing it stops the map.
 
-**Mises à jour** : quand une nouvelle version est publiée, un lien « Installer la version … » apparaît dans la fenêtre.
-Vos données et vos réglages sont gardés.
+If a step fails, the window says why and keeps the full log (`work\fabrication.log`); "Réessayer" (retry) resumes where
+it stopped.
 
-**Où sont les fichiers** : tout est dans `%LocalAppData%\Carte3DHyrule\` — le programme dans `current\`, les données
-dans `donnees\`, les réglages dans `local.ini`. Pour mettre les données sur un autre disque, ajoutez
-`donnees=D:\un\dossier` dans `local.ini`. Désinstaller la carte (Paramètres de Windows, Applications) efface tout ce
-dossier, données comprises. Rien n'est jamais écrit dans le dossier du jeu.
+**Updates**: when a new version is published, a link to install it appears in the launcher window. Your data and
+settings are kept.
 
-## Depuis le code
+**Where the files are**: everything is in `%LocalAppData%\Carte3DHyrule\` — the program in `current\`, the data in
+`donnees\`, the settings in `local.ini`. To put the data on another drive, add `donnees=D:\some\folder` to `local.ini`.
+Uninstalling the map (Windows Settings, Apps) deletes that whole folder, data included. Nothing is ever written to the
+game folder.
 
-Pour qui veut lire, modifier ou compiler lui-même. Le compilateur C# du .NET Framework 4, livré avec Windows, suffit ;
-il faut aussi `libzstd.dll` (64 bits, 1.5.x), fournie par [Git for Windows](https://git-scm.com/download/win) ou
-copiée dans `tools\`.
+## From source
 
-1. **Placez le dépôt** dans le dossier du jeu, à côté de `romfs\` et `totk.exe` (par exemple
-   `…\Tears of the Kingdom\carte-3d\`). Si vous le placez ailleurs, créez un fichier `local.ini` à sa racine avec la
-   ligne :
+For those who want to read, change or build the code. The C# compiler of .NET Framework 4, which ships with Windows,
+is enough; you also need `libzstd.dll` (64-bit, 1.5.x), provided by [Git for Windows](https://git-scm.com/download/win)
+or copied into `tools\`.
+
+1. **Put the repository** in the game folder, next to `romfs\` and `totk.exe` (for example
+   `…\Tears of the Kingdom\carte-3d\`). If you put it elsewhere, create a `local.ini` file at its root with the line:
    ```
-   jeu=D:\Jeux\Tears of the Kingdom
+   jeu=D:\Games\Tears of the Kingdom
    ```
-   (ou définissez la variable d'environnement `TOTK_JEU`).
-2. **Compilez les outils** : `tools\construire.cmd` (il fait aussi `serveur.exe` et le lanceur `Carte 3D.exe`).
-3. **Fabriquez les données** : `fabriquer.cmd` (5 à 15 minutes, 4,5 Go dans `site\data\`), ou `Carte 3D.exe`. La liste
-   et l'ordre des étapes sont dans `tools\etapes.txt` ; une étape déjà faite n'est pas refaite. Pour les textes du jeu
-   dans une autre langue : `fabriquer.cmd site\data USen` (codes : `EUfr` par défaut, `USen`, `EUen`, `EUde`, `EUes`,
-   `EUit`, `JPja`…). Le script s'arrête à la première erreur, avec son message.
-4. **Ouvrez la carte** : `Carte 3D.exe`, ou `Lancer la carte 3D.cmd`, qui démarre le petit serveur local et ouvre
-   `http://localhost:8137/`. Laissez la fenêtre du serveur ouverte pendant que vous utilisez la carte.
+   (or set the `TOTK_JEU` environment variable).
+2. **Build the tools**: `tools\construire.cmd` (it also builds `serveur.exe` and the launcher `Carte 3D.exe`).
+3. **Build the data**: `fabriquer.cmd` (5 to 15 minutes, 4.5 GB in `site\data\`), or `Carte 3D.exe`. The list and order
+   of the steps are in `tools\etapes.txt`; a finished step is not redone. For the game's texts in another language:
+   `fabriquer.cmd site\data USen` (codes: `EUfr` by default, `USen`, `EUen`, `EUde`, `EUes`, `EUit`, `JPja`…). The
+   script stops at the first error, with its message.
+4. **Open the map**: `Carte 3D.exe`, or `Lancer la carte 3D.cmd`, which starts the small local server and opens
+   `http://localhost:8137/`. Keep the server window open while you use the map.
 
-**Fabriquer l'installateur** : `tools\installateur.cmd 0.2.0 "Auteur"` produit `Setup.exe` et les fichiers de mise à
-jour dans `work\installateur\Releases\`, avec [Velopack](https://velopack.io). Il faut pour cela le SDK .NET et l'outil
-`vpk` (`dotnet tool install -g vpk`). L'installateur ne contient aucune donnée du jeu.
+**Building the installer**: `tools\installateur.cmd 0.2.0 "Author"` produces `Setup.exe` and the update files in
+`work\installateur\Releases\`, with [Velopack](https://velopack.io). This needs the .NET SDK and the `vpk` tool
+(`dotnet tool install -g vpk`). The installer contains no game data.
 
-## Jeu en marche
+## With the game running
 
-Lancez le jeu, puis cliquez sur **« Suivre Link »** dans la carte. Le serveur **lit** la mémoire de `totk.exe` : la
-position de Link, les entités autour de lui, les drapeaux de progression (sanctuaires faits, Korogus trouvés…). Sans le
-jeu, la progression est lue dans la sauvegarde la plus récente (`profile\save`).
+Start the game, then click **"Suivre Link"** (follow Link) in the map. The server **reads** the memory of `totk.exe`:
+Link's position, the entities around him, the progress flags (shrines completed, Koroks found…). Without the game,
+progress is read from the most recent save (`profile\save`).
 
-Les adresses mémoire utilisées valent **pour ce portage et la version 1.4.3 du jeu seulement**. Avec une autre version,
-le suivi et la progression en direct ne s'affichent pas ; le reste de la carte fonctionne.
+The memory addresses used are valid **for this port and game version 1.4.3 only**. With another version, live
+tracking and live progress are not shown; the rest of the map works.
 
-### Écritures dans le jeu (coupées par défaut)
+### Writing to the game (off by default)
 
-La carte sait aussi **écrire** dans le jeu : poser ou retirer des tampons et des balises, téléporter Link vers un
-sanctuaire ou une tour déjà débloqués. C'est coupé par défaut, et la carte ne propose alors pas ces actions. Pour les
-activer, ajoutez dans `local.ini` :
+The map can also **write** to the game: place or remove stamps and pins, and teleport Link to a shrine or tower that
+is already unlocked. This is off by default, and the map then does not offer these actions. To turn it on, add to
+`local.ini`:
 
 ```
 ecritures=oui
 ```
 
-Ces écritures modifient la mémoire du jeu en marche et, jeu fermé, votre fichier de sauvegarde (une copie en est gardée
-dans `work\sauvegardes\` avant chaque modification). Utilisez-les à vos risques, de préférence après avoir copié vos
-sauvegardes.
+These writes change the memory of the running game and, when the game is closed, your save file (a copy is kept in
+`work\sauvegardes\` before each change). Use them at your own risk, preferably after backing up your saves.
 
-## Limites
+## Limits
 
-- Windows seulement ; un seul format de jeu (portage PC 1.4.3).
-- L'interface de la carte est en français ; seule la langue des textes tirés du jeu se choisit.
-- Le niveau de détail le plus fin du relief et les modèles détaillés sont lourds : prévoyez une carte graphique correcte.
+- Windows only; a single game format (PC port 1.4.3).
+- The map's interface is in French for now (an English translation is in progress); the language of the texts taken
+  from the game can be chosen.
+- The finest terrain detail level and the detailed models are heavy: a decent graphics card helps.
 
-## Contenu
+## Contents
 
-| Élément | Rôle |
+| Item | Role |
 |---|---|
-| `site/` | la carte (WebGL 2, sans bibliothèque) ; `site/data/` est fabriqué par `fabriquer.cmd` |
-| `tools/*.cs` | outils d'extraction et serveur local, en C# ; `tools/construire.cmd` les compile |
-| `Carte 3D.exe` (`tools/lanceur.cs`) | le lanceur : dossier du jeu, fabrication avec avancement, ouverture de la carte |
-| `tools/etapes.txt`, `tools/etapes.cs` | la liste des étapes de fabrication et le moteur commun au lanceur et à `fabriquer.cmd` |
-| `fabriquer.cmd` | la même fabrication, en ligne de commande |
-| `tools/paquet.cmd` | fabrique le zip à joindre à une publication (sans aucune donnée du jeu) |
-| `Lancer la carte 3D.cmd` | démarre le serveur et ouvre la carte |
+| `site/` | the map (WebGL 2, no library); `site/data/` is built by `fabriquer.cmd` |
+| `tools/*.cs` | extraction tools and local server, in C#; `tools/construire.cmd` builds them |
+| `Carte 3D.exe` (`tools/lanceur.cs`) | the launcher: game folder, data build with progress, opening the map |
+| `tools/etapes.txt`, `tools/etapes.cs` | the list of build steps and the engine shared by the launcher and `fabriquer.cmd` |
+| `fabriquer.cmd` | the same build, from the command line |
+| `tools/installateur.cmd`, `tools/velopack/` | builds the installer (Setup.exe and update files) |
+| `tools/paquet.cmd` | builds a plain zip of the map (no game data) |
+| `Lancer la carte 3D.cmd` | starts the server and opens the map |
 
-## Crédits et licence
+The code and its comments are written in French.
 
-- Idée, direction et essais en jeu : **Ozibaldone**.
-- Code écrit avec **Claude** (Anthropic), dans Claude Code.
-- Installateur et mises à jour : [Velopack](https://velopack.io). Décompression : [Zstandard](https://github.com/facebook/zstd)
-  (`libzstd`, licence BSD, fournie dans l'installateur avec sa licence).
+## Credits and license
 
-Code sous licence MIT, voir [LICENSE](LICENSE). Elle ne couvre que le code de ce dépôt.
+- Idea, direction and in-game testing: **Ozibaldone**.
+- Code written with **Claude** (Anthropic), in Claude Code.
+- Installer and updates: [Velopack](https://velopack.io). Decompression: [Zstandard](https://github.com/facebook/zstd)
+  (`libzstd`, BSD license, shipped in the installer with its license).
 
-Projet de fan, sans lien avec Nintendo. Aucun fichier du jeu n'est distribué : utilisez votre propre copie.
+Code under the MIT license, see [LICENSE](LICENSE). It covers the code of this repository only.
+
+Unofficial fan project, not affiliated with Nintendo. No game file is distributed: use your own copy.

@@ -32,7 +32,7 @@ public class Lanceur : Form {
     readonly LinkLabel maj = new LinkLabel();
     Action installerMaj;
     volatile bool enFabrication;
-    const string DEPOT = "https://github.com/Ozibaldone/carte-3d-hyrule";      // dépôt GitHub dont les publications servent de mises à jour ; vide = pas de recherche
+    const string DEPOT = "https://github.com/Ozibaldone/totk-recomp-3d-live-map";      // dépôt GitHub dont les publications servent de mises à jour ; vide = pas de recherche
 
     [STAThread]
     public static int Main(string[] args) {
@@ -48,9 +48,9 @@ public class Lanceur : Form {
 
     Lanceur(int port) {
         this.port = port;
-        Text = Chemins.T("Carte 3D d'Hyrule", "Hyrule 3D Map"); ClientSize = new Size(560, 350); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
+        Text = "TOTK Recomp 3D Live Map"; ClientSize = new Size(560, 350); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 9.5f); BackColor = Color.FromArgb(246, 246, 243);
-        titre.SetBounds(20, 16, 520, 30); titre.Font = new Font("Segoe UI Semibold", 14f); titre.Text = Chemins.T("Carte 3D d'Hyrule", "Hyrule 3D Map");
+        titre.SetBounds(20, 16, 520, 30); titre.Font = new Font("Segoe UI Semibold", 14f); titre.Text = "TOTK Recomp 3D Live Map";
         statut.SetBounds(20, 52, 520, 92);
         barre.SetBounds(20, 150, 520, 18); barre.Visible = false;
         etape.SetBounds(20, 172, 520, 20); etape.ForeColor = Color.FromArgb(70, 70, 70);

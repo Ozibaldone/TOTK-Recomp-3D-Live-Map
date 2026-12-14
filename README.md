@@ -1,10 +1,11 @@
-# Hyrule 3D Map (Tears of the Kingdom)
+# TOTK Recomp 3D Live Map
 
 **English** · [Français](README.fr.md)
 
-A 3D map of the game's three layers, in your browser: Surface, Sky and Depths. It shows the terrain, buildings,
-trees, water, caves, the game's map markers (shrines, towers, Koroks, quest givers…) and the dragons on their routes.
-While the game is running, it can also follow Link live and show your progress.
+A live 3D map of *Tears of the Kingdom* for the PC port (the "recomp"), in your browser, with the game's three
+layers: Surface, Sky and Depths. It shows the terrain, buildings, trees, water, caves, the game's map markers
+(shrines, towers, Koroks, quest givers…) and the dragons on their routes. While the game is running, it follows Link
+live and shows your progress.
 
 **This repository contains code only.** No game data is included: the map is built on your machine, from **your own
 game files**.
@@ -18,7 +19,7 @@ game files**.
 
 ## Install the map
 
-1. Download **`Carte3DHyrule-win-Setup.exe`** from the repository's [Releases](../../releases/latest) and run it. It
+1. Download **`TotkRecomp3DLiveMap-win-Setup.exe`** from the repository's [Releases](../../releases/latest) and run it. It
    installs the map in your user folder, without administrator rights, and adds a shortcut to the desktop and the
    Start menu. Windows may warn that the program is not signed (SmartScreen): click "More info", then "Run anyway".
 2. On first launch, the map asks you to pick `totk.exe`, then builds its data from your game files, with a progress
@@ -31,7 +32,7 @@ stopped.
 **Updates**: when a new version is published, a link to install it appears in the launcher window. Your data and
 settings are kept.
 
-**Where the files are**: everything is in `%LocalAppData%\Carte3DHyrule\` — the program in `current\`, the data in
+**Where the files are**: everything is in `%LocalAppData%\TotkRecomp3DLiveMap\` — the program in `current\`, the data in
 `donnees\`, the settings in `local.ini`. To put the data on another drive, add `donnees=D:\some\folder` to `local.ini`.
 Uninstalling the map (Windows Settings, Apps) deletes that whole folder, data included. Nothing is ever written to the
 game folder.

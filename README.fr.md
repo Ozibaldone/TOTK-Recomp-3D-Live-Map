@@ -1,8 +1,9 @@
-# Carte 3D de Hyrule (Tears of the Kingdom)
+# TOTK Recomp 3D Live Map
 
 [English](README.md) · **Français**
 
-Carte en 3D, dans le navigateur, des trois couches du jeu : Surface, ciel et Profondeurs. Elle montre le relief, les
+Carte 3D en direct de *Tears of the Kingdom* pour le portage PC (le « recomp »), dans le navigateur, avec les trois
+couches du jeu : Surface, ciel et Profondeurs. Elle montre le relief, les
 bâtiments, les arbres, l'eau, les grottes, les repères du jeu (sanctuaires, tours, Korogus, donneurs de quêtes…) et
 les dragons sur leur trajet. Quand le jeu tourne, elle peut aussi suivre Link en direct et afficher votre progression.
 
@@ -18,14 +19,14 @@ partir de **vos propres fichiers du jeu**.
 
 ## Installer la carte
 
-1. Téléchargez **`Carte3DHyrule-win-Setup.exe`** dans les publications (Releases) du dépôt et lancez-le. Il installe la
-   carte dans votre dossier utilisateur, sans droits d'administrateur, et pose un raccourci « Carte 3D d'Hyrule » sur
+1. Téléchargez **`TotkRecomp3DLiveMap-win-Setup.exe`** dans les publications (Releases) du dépôt et lancez-le. Il installe la
+   carte dans votre dossier utilisateur, sans droits d'administrateur, et pose un raccourci « TOTK Recomp 3D Live Map » sur
    le bureau et dans le menu Démarrer. Windows peut avertir que le programme n'est pas signé (SmartScreen) :
    « Informations complémentaires », puis « Exécuter quand même ».
 2. Au premier lancement, la carte vous demande de choisir `totk.exe`, puis fabrique ses données à partir de vos fichiers
    du jeu, avec une barre d'avancement (5 à 15 minutes, 4,5 Go). Elle s'ouvre ensuite dans votre navigateur ; les fois
    suivantes, elle s'ouvre directement.
-3. Laissez la petite fenêtre « Carte 3D d'Hyrule » ouverte pendant que vous utilisez la carte : la fermer arrête la carte.
+3. Laissez la petite fenêtre « TOTK Recomp 3D Live Map » ouverte pendant que vous utilisez la carte : la fermer arrête la carte.
 
 Si une étape échoue, la fenêtre dit pourquoi et garde le journal complet (`work\fabrication.log`) ; « Réessayer »
 reprend où elle s'était arrêtée.
@@ -33,7 +34,7 @@ reprend où elle s'était arrêtée.
 **Mises à jour** : quand une nouvelle version est publiée, un lien « Installer la version … » apparaît dans la fenêtre.
 Vos données et vos réglages sont gardés.
 
-**Où sont les fichiers** : tout est dans `%LocalAppData%\Carte3DHyrule\` — le programme dans `current\`, les données
+**Où sont les fichiers** : tout est dans `%LocalAppData%\TotkRecomp3DLiveMap\` — le programme dans `current\`, les données
 dans `donnees\`, les réglages dans `local.ini`. Pour mettre les données sur un autre disque, ajoutez
 `donnees=D:\un\dossier` dans `local.ini`. Désinstaller la carte (Paramètres de Windows, Applications) efface tout ce
 dossier, données comprises. Rien n'est jamais écrit dans le dossier du jeu.

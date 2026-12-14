@@ -33,7 +33,7 @@ echo == Lanceur (avec Velopack)
 dotnet build "%~dp0velopack\Lanceur.csproj" -c Release -nologo -v q -p:Version=%V% -o "%Z%" || exit /b 1
 
 echo == Code de la carte
-for %%F in ("%P%\site\*.html" "%P%\site\*.js" "%P%\site\*.css") do ( copy /y "%%~fF" "%Z%\site\" >nul || exit /b 1 )
+for %%F in ("%P%\site\*.html" "%P%\site\*.js" "%P%\site\*.css" "%P%\site\*.ico") do ( copy /y "%%~fF" "%Z%\site\" >nul || exit /b 1 )
 if exist "%Z%\site\data" ( echo site\data ne doit pas etre dans l'installateur. & exit /b 1 )
 if exist "%P%\README.md" copy /y "%P%\README.md" "%Z%\" >nul
 if exist "%P%\README.fr.md" copy /y "%P%\README.fr.md" "%Z%\" >nul
@@ -51,7 +51,7 @@ if "%ZD%"=="" (
 )
 
 echo == Installateur
-"%VPK%" pack --packId TotkRecomp3DLiveMap --packVersion %V% --packDir "%Z%" --mainExe TotkRecomp3DLiveMap.exe --runtime win-x64 --packTitle "TOTK Recomp 3D Live Map" --packAuthors "%A%" --outputDir "%R%\Releases" || exit /b 1
+"%VPK%" pack --packId TotkRecomp3DLiveMap --packVersion %V% --packDir "%Z%" --mainExe TotkRecomp3DLiveMap.exe --runtime win-x64 --packTitle "TOTK Recomp 3D Live Map" --icon "%~dp0app.ico" --packAuthors "%A%" --outputDir "%R%\Releases" || exit /b 1
 echo.
 echo Installateur : %R%\Releases\TotkRecomp3DLiveMap-win-Setup.exe
 echo A joindre a une publication GitHub : tout le contenu de %R%\Releases\

@@ -23,13 +23,19 @@ game files**.
    installs the map in your user folder, without administrator rights, and adds a shortcut to the desktop and the
    Start menu. Windows may warn that the program is not signed (SmartScreen): click "More info", then "Run anyway".
 2. On first launch, the map asks you to pick `totk.exe`, then builds its data from your game files, with a progress
-   bar (5 to 15 minutes, 4.5 GB). It then opens in your browser; from then on it opens straight away.
-3. Keep the small launcher window open while you use the map: closing it stops the map.
+   bar (5 to 15 minutes, 4.5 GB). It then opens in its own window; from then on it opens straight away.
+3. The map keeps running in the background, with an icon in the notification area (near the clock). Click the icon
+   to reopen the map; right-click it to open the map in your browser instead, or to **Quit**, which stops the map.
 
 If a step fails, the window says why and keeps the full log (`work\fabrication.log`); "Retry" resumes where it
 stopped.
 
-**Updates**: when a new version is published, a link to install it appears in the launcher window. Your data and
+**App window or browser**: the app window is the "app mode" of your Chromium browser (Chrome, Edge, Brave or
+Vivaldi if it is your default browser, otherwise Edge), so it has the same speed and the same map settings as a tab.
+"Open in the browser" in the icon's menu opens a normal tab, and "On launch: in the browser" makes that the default.
+Starting the program again while it is running reopens the map.
+
+**Updates**: when a new version is published, the icon says so and its menu offers to install it. Your data and
 settings are kept.
 
 **Where the files are**: everything is in `%LocalAppData%\TotkRecomp3DLiveMap\` — the program in `current\`, the data in
@@ -54,8 +60,9 @@ or copied into `tools\`.
    of the steps are in `tools\etapes.txt`; a finished step is not redone. For the game's texts in another language:
    `fabriquer.cmd site\data EUde` (see "Languages"). The
    script stops at the first error, with its message.
-4. **Open the map**: `Carte 3D.exe`, or `Lancer la carte 3D.cmd`, which starts the small local server and opens
-   `http://localhost:8137/`. Keep the server window open while you use the map.
+4. **Open the map**: `Carte 3D.exe` (it stays in the notification area, as described above), or
+   `Lancer la carte 3D.cmd`, which starts the small local server in a window to keep open and opens
+   `http://localhost:8137/` in your browser.
 
 **Building the installer**: `tools\installateur.cmd 0.9.0 "Author"` produces `Setup.exe` and the update files in
 `work\installateur\Releases\`, with [Velopack](https://velopack.io). This needs the .NET SDK and the `vpk` tool

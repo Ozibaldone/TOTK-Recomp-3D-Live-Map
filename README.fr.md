@@ -24,15 +24,23 @@ partir de **vos propres fichiers du jeu**.
    le bureau et dans le menu Démarrer. Windows peut avertir que le programme n'est pas signé (SmartScreen) :
    « Informations complémentaires », puis « Exécuter quand même ».
 2. Au premier lancement, la carte vous demande de choisir `totk.exe`, puis fabrique ses données à partir de vos fichiers
-   du jeu, avec une barre d'avancement (5 à 15 minutes, 4,5 Go). Elle s'ouvre ensuite dans votre navigateur ; les fois
+   du jeu, avec une barre d'avancement (5 à 15 minutes, 4,5 Go). Elle s'ouvre ensuite dans sa propre fenêtre ; les fois
    suivantes, elle s'ouvre directement.
-3. Laissez la petite fenêtre « TOTK Recomp 3D Live Map » ouverte pendant que vous utilisez la carte : la fermer arrête la carte.
+3. La carte continue de tourner en arrière-plan, avec une icône dans la zone de notification (près de l'horloge).
+   Cliquez sur l'icône pour rouvrir la carte ; clic droit pour l'ouvrir dans votre navigateur, ou pour **Quitter**, ce
+   qui arrête la carte.
 
 Si une étape échoue, la fenêtre dit pourquoi et garde le journal complet (`work\fabrication.log`) ; « Réessayer »
 reprend où elle s'était arrêtée.
 
-**Mises à jour** : quand une nouvelle version est publiée, un lien « Installer la version … » apparaît dans la fenêtre.
-Vos données et vos réglages sont gardés.
+**Fenêtre d'application ou navigateur** : la fenêtre d'application est le « mode application » de votre navigateur
+Chromium (Chrome, Edge, Brave ou Vivaldi s'il est votre navigateur par défaut, sinon Edge) : même vitesse et mêmes
+réglages de la carte que dans un onglet. « Ouvrir dans le navigateur », dans le menu de l'icône, ouvre un onglet
+normal, et « Au lancement : dans le navigateur » en fait le choix par défaut. Relancer le programme pendant qu'il
+tourne rouvre la carte.
+
+**Mises à jour** : quand une nouvelle version est publiée, l'icône le signale et son menu propose « Installer la
+version … ». Vos données et vos réglages sont gardés.
 
 **Où sont les fichiers** : tout est dans `%LocalAppData%\TotkRecomp3DLiveMap\` — le programme dans `current\`, les données
 dans `donnees\`, les réglages dans `local.ini`. Pour mettre les données sur un autre disque, ajoutez
@@ -57,8 +65,9 @@ copiée dans `tools\`.
    et l'ordre des étapes sont dans `tools\etapes.txt` ; une étape déjà faite n'est pas refaite. Pour les textes du jeu
    dans une autre langue : `fabriquer.cmd site\data USen` (codes : `EUfr` par défaut, `USen`, `EUen`, `EUde`, `EUes`,
    `EUit`, `JPja`…). Le script s'arrête à la première erreur, avec son message.
-4. **Ouvrez la carte** : `Carte 3D.exe`, ou `Lancer la carte 3D.cmd`, qui démarre le petit serveur local et ouvre
-   `http://localhost:8137/`. Laissez la fenêtre du serveur ouverte pendant que vous utilisez la carte.
+4. **Ouvrez la carte** : `Carte 3D.exe` (il reste dans la zone de notification, comme décrit plus haut), ou
+   `Lancer la carte 3D.cmd`, qui démarre le petit serveur local dans une fenêtre à laisser ouverte et ouvre
+   `http://localhost:8137/` dans votre navigateur.
 
 **Fabriquer l'installateur** : `tools\installateur.cmd 0.9.0 "Auteur"` produit `Setup.exe` et les fichiers de mise à
 jour dans `work\installateur\Releases\`, avec [Velopack](https://velopack.io). Il faut pour cela le SDK .NET et l'outil

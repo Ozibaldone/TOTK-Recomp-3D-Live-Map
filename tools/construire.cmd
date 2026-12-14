@@ -28,7 +28,7 @@ set TK=tk.cs chemins.cs
 "%CSC%" %O% -main:Quetes -out:quetes.exe quetes.cs mals.cs byml.cs %TK% || goto :err
 "%CSC%" %O% -main:Fabriquer -out:fabriquer.exe etapes.cs chemins.cs || goto :err
 "%CSC%" %O% -main:Serve -out:"%OUT%\serveur.exe" serve.cs suivi.cs partie.cs direct.cs chemins.cs || ( echo serveur.exe n'a pas pu etre ecrit : ferme la carte puis relance construire.cmd. & exit /b 1 )
-"%CSC%" %O% -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -main:Lanceur -out:"%OUT%\Carte 3D.exe" lanceur.cs etapes.cs chemins.cs || ( echo "Carte 3D.exe" n'a pas pu etre ecrit : ferme-le puis relance construire.cmd. & exit /b 1 )
+"%CSC%" %O% -target:winexe -win32icon:app.ico -r:System.Windows.Forms.dll -r:System.Drawing.dll -main:Lanceur -out:"%OUT%\Carte 3D.exe" lanceur.cs etapes.cs chemins.cs || ( echo "Carte 3D.exe" n'a pas pu etre ecrit : ferme-le puis relance construire.cmd. & exit /b 1 )
 echo OK
 exit /b 0
 :err

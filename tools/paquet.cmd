@@ -16,7 +16,7 @@ for %%F in (export reperes images structures textures grottes profondeurs noms i
   copy /y "%~dp0%%F.exe" "%Z%\tools\" >nul || exit /b 1
 )
 copy /y "%~dp0etapes.txt" "%Z%\tools\" >nul || exit /b 1
-for %%F in (index.html app.js dragons.js grottes.js reperes.js structures.js suivi.js laiton.css) do (
+for %%F in (index.html i18n.js app.js dragons.js grottes.js reperes.js structures.js suivi.js laiton.css favicon.ico) do (
   copy /y "%P%\site\%%F" "%Z%\site\" >nul || exit /b 1
 )
 copy /y "%P%\README.md" "%Z%\" >nul || exit /b 1

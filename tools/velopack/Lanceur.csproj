@@ -13,8 +13,9 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Product>TOTK Recomp 3D Live Map</Product>
+    <ApplicationIcon>..\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\lanceur.cs;..\etapes.cs;..\chemins.cs" />

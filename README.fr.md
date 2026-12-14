@@ -63,6 +63,17 @@ copiée dans `tools\`.
 jour dans `work\installateur\Releases\`, avec [Velopack](https://velopack.io). Il faut pour cela le SDK .NET et l'outil
 `vpk` (`dotnet tool install -g vpk`). L'installateur ne contient aucune donnée du jeu.
 
+## Langues
+
+- **La carte** est en français ou en anglais : elle suit la langue du navigateur, et « Langue » dans le panneau
+  d'affichage la change.
+- **Le lanceur et les outils** suivent Windows (français sur un Windows en français, anglais sinon) ; `interface=fr` ou
+  `interface=en` dans `local.ini` force l'une des deux.
+- **Les textes tirés du jeu** (noms des lieux, des personnages, des quêtes) sont dans la langue choisie à la
+  fabrication des données : `EUfr` sur un Windows en français, `USen` sinon. Pour une autre, ajoutez par exemple
+  `langue=EUde` dans `local.ini` avant de fabriquer les données (codes : `USen`, `EUen`, `EUfr`, `EUde`, `EUes`,
+  `EUit`, `JPja`…), puis « Refaire les données ».
+
 ## Jeu en marche
 
 Lancez le jeu, puis cliquez sur **« Suivre Link »** dans la carte. Le serveur **lit** la mémoire de `totk.exe` : la
@@ -89,7 +100,7 @@ sauvegardes.
 ## Limites
 
 - Windows seulement ; un seul format de jeu (portage PC 1.4.3).
-- L'interface de la carte est en français ; seule la langue des textes tirés du jeu se choisit.
+- L'interface n'existe qu'en français et en anglais (voir « Langues » plus bas).
 - Le niveau de détail le plus fin du relief et les modèles détaillés sont lourds : prévoyez une carte graphique correcte.
 
 ## Contenu

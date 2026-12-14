@@ -31,7 +31,8 @@ public class Fabrique {
         foreach (string l in File.ReadAllLines(f, Encoding.UTF8)) {
             string t = l.Trim(); if (t.Length == 0 || t[0] == '#') continue;
             string[] p = t.Split(new[] { '|' }, 3); if (p.Length < 3) continue;
-            Liste.Add(new Etape { Groupe = p[0].Trim(), Libelle = p[1].Trim(),
+            string[] lb = p[1].Split('~');      // libellé « français ~ anglais »
+            Liste.Add(new Etape { Groupe = p[0].Trim(), Libelle = (Chemins.Anglais && lb.Length > 1 ? lb[1] : lb[0]).Trim(),
                 Commande = p[2].Trim().Replace("%D%", Donnees).Replace("%L%", Langue).Replace("%W%", Work) });
         }
     }
@@ -61,22 +62,22 @@ public class Fabrique {
     public bool Executer(bool tout) {
         Directory.CreateDirectory(Work); Directory.CreateDirectory(Donnees); Directory.CreateDirectory(Path.Combine(Donnees, ".etapes"));
         Log("");
-        Log("==== " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " : données vers " + Donnees + " (langue " + Langue + "), jeu : " + Chemins.Jeu);
+        Log("==== " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " : données vers " + Donnees + Chemins.T(" (langue ", " (language ") + Langue + "), jeu : " + Chemins.Jeu);
         int n = 0, total = Liste.Count;
         foreach (var g in Groupes()) {
-            if (!tout && Faite(g)) { n += g.Count; if (Avance != null) Avance(n, total, g[g.Count - 1].Libelle + " (déjà faite)"); continue; }
+            if (!tout && Faite(g)) { n += g.Count; if (Avance != null) Avance(n, total, g[g.Count - 1].Libelle + Chemins.T(" (déjà faite)", " (already done)")); continue; }
             string t = Temoin(g); if (File.Exists(t)) File.Delete(t);
             foreach (Etape e in g) {
-                if (Annule) { Erreur = "Fabrication arrêtée."; return false; }
+                if (Annule) { Erreur = Chemins.T("Fabrication arrêtée.", "Build stopped."); return false; }
                 if (Avance != null) Avance(n, total, e.Libelle);
                 Log("== " + e.Libelle + "   [" + DateTime.Now.ToString("HH:mm:ss") + "]   " + e.Commande);
                 string err = Lancer(e);
-                if (err != null) { Erreur = "L'étape « " + e.Libelle + " » n'a pas abouti : " + err; Log("ÉCHEC : " + Erreur); return false; }
+                if (err != null) { Erreur = Chemins.T("L'étape « ", "Step \"") + e.Libelle + Chemins.T(" » n'a pas abouti : ", "\" failed: ") + err; Log("ÉCHEC : " + Erreur); return false; }
                 n++;
             }
             File.WriteAllText(t, Signature(g), Encoding.UTF8);
         }
-        if (Avance != null) Avance(total, total, "Terminé");
+        if (Avance != null) Avance(total, total, Chemins.T("Terminé", "Done"));
         Log("==== terminé " + DateTime.Now.ToString("HH:mm:ss"));
         return true;
     }
@@ -90,14 +91,14 @@ public class Fabrique {
                 string p = Path.GetFullPath(reste.Trim('"'));
                 // garde-fou : on n'efface et ne crée que sous le dossier des données ou work
                 if (!p.StartsWith(Donnees + "\\", StringComparison.OrdinalIgnoreCase) && !p.StartsWith(Work + "\\", StringComparison.OrdinalIgnoreCase))
-                    return "chemin hors des données et de work : " + p;
+                    return Chemins.T("chemin hors des données et de work : ", "path outside the data and work folders: ") + p;
                 if (tete == "!dossier") Directory.CreateDirectory(p);
                 else if (Directory.Exists(p)) Directory.Delete(p, true);
                 else if (File.Exists(p)) File.Delete(p);
                 return null;
             }
             string exe = Path.Combine(Outils, tete);
-            if (!File.Exists(exe)) return "outil absent : " + exe + " (compiler avec tools\\construire.cmd)";
+            if (!File.Exists(exe)) return Chemins.T("outil absent : ", "missing tool: ") + exe + Chemins.T(" (compiler avec tools\\construire.cmd)", " (build it with tools\\construire.cmd)");
             var si = new ProcessStartInfo(exe, reste) { WorkingDirectory = Work, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true };
             Encoding oem = Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
@@ -106,9 +107,9 @@ public class Fabrique {
                 p.OutputDataReceived += (s, a) => { if (a.Data != null) Log("   " + a.Data); };
                 p.ErrorDataReceived += (s, a) => { if (a.Data != null) Log("   " + a.Data); };
                 courant = p; p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine(); p.WaitForExit(); courant = null;
-                if (Annule) return "arrêtée";
+                if (Annule) return Chemins.T("arrêtée", "stopped");
                 if (p.ExitCode == 0) return null;
-                return p.ExitCode == 2 ? "jeu introuvable (voir le journal)" : p.ExitCode == 3 ? "libzstd.dll introuvable (installe Git for Windows)" : "code de sortie " + p.ExitCode;
+                return p.ExitCode == 2 ? Chemins.T("jeu introuvable (voir le journal)", "game not found (see the log)") : p.ExitCode == 3 ? Chemins.T("libzstd.dll introuvable (installe Git for Windows)", "libzstd.dll not found (install Git for Windows)") : Chemins.T("code de sortie ", "exit code ") + p.ExitCode;
             }
         } catch (Exception x) { return x.Message; }
     }
@@ -120,21 +121,21 @@ public static class Fabriquer {
         bool tout = false; var args = new List<string>();
         foreach (string s in a) if (s.Equals("tout", StringComparison.OrdinalIgnoreCase)) tout = true; else args.Add(s);
         string d = args.Count > 0 ? args[0] : Chemins.Data;
-        string l = args.Count > 1 ? args[1] : Chemins.Reglage("langue", "EUfr");
+        string l = args.Count > 1 ? args[1] : Chemins.LangueJeu();
         if (!Chemins.EstLeJeu(Chemins.Jeu)) { Chemins.VerifierJeu(); return 2; }
         if (Chemins.Zstd() == null) {
-            Console.WriteLine("libzstd.dll introuvable : installe Git for Windows (https://git-scm.com/download/win), ou copie une libzstd.dll 64 bits dans tools\\.");
+            Console.WriteLine(Chemins.T("libzstd.dll introuvable : installe Git for Windows (https://git-scm.com/download/win), ou copie une libzstd.dll 64 bits dans tools\\.", "libzstd.dll not found: install Git for Windows (https://git-scm.com/download/win), or copy a 64-bit libzstd.dll into tools\\."));
             return 3;
         }
         var f = new Fabrique(d, l);
         int last = -1;
-        f.Avance = (n, total, lib) => { if (n != last || lib == "Terminé") { last = n; Console.WriteLine("[" + n + "/" + total + "] " + lib); } };
+        f.Avance = (n, total, lib) => { if (n != last || lib == Chemins.T("Terminé", "Done")) { last = n; Console.WriteLine("[" + n + "/" + total + "] " + lib); } };
         f.Ligne = s => { if (s.StartsWith("   ")) Console.WriteLine(s); };
-        Console.WriteLine("Données vers " + f.Donnees + " (langue " + l + "), journal : " + f.Journal);
-        if (f.Executer(tout)) { Console.WriteLine("Terminé : " + f.Donnees); return 0; }
+        Console.WriteLine(Chemins.T("Données vers ", "Data to ") + f.Donnees + Chemins.T(" (langue ", " (language ") + l + Chemins.T("), journal : ", "), log: ") + f.Journal);
+        if (f.Executer(tout)) { Console.WriteLine(Chemins.T("Terminé : ", "Done: ") + f.Donnees); return 0; }
         Console.WriteLine();
-        Console.WriteLine("ÉCHEC — " + f.Erreur);
-        Console.WriteLine("Journal complet : " + f.Journal + ". Corrige la cause puis relance : les étapes faites seront sautées.");
+        Console.WriteLine(Chemins.T("ÉCHEC — ", "FAILED — ") + f.Erreur);
+        Console.WriteLine(Chemins.T("Journal complet : ", "Full log: ") + f.Journal + Chemins.T(". Corrige la cause puis relance : les étapes faites seront sautées.", ". Fix the cause and run again: finished steps will be skipped."));
         return 1;
     }
 }

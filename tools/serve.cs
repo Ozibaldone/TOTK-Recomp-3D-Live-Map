@@ -21,6 +21,8 @@ public static class Serve {
         root = Path.GetFullPath(a.Length > 1 ? a[1] : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "site"));
         if (!root.EndsWith("\\")) root += "\\";
         DataRoot = string.Equals(root.TrimEnd('\\'), Path.Combine(Chemins.Projet, "site"), StringComparison.OrdinalIgnoreCase) ? Chemins.Data : Path.Combine(root, "data");
+        string envData = Environment.GetEnvironmentVariable("CARTE_DATA");      // essais : un site copié ailleurs, les données de la carte
+        if (!string.IsNullOrEmpty(envData)) DataRoot = Path.GetFullPath(envData);
         if (!DataRoot.EndsWith("\\")) DataRoot += "\\";
         if (a.Length > 2) Partie.Dossier = Path.GetFullPath(a[2]);
         HttpListener l = new HttpListener();

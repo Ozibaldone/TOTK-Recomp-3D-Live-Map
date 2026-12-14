@@ -18,6 +18,12 @@ public static class Chemins {
     public static readonly bool Installe;
     public static string Jeu;      // peut être changé par le lanceur quand l'utilisateur choisit le dossier
     public static readonly bool Ecritures;
+    // Langue des textes du lanceur et des outils : « interface=fr » ou « interface=en » dans local.ini, sinon celle de
+    // Windows (français si Windows est en français, anglais pour toute autre langue).
+    public static readonly bool Anglais;
+    public static string T(string fr, string en) { return Anglais ? en : fr; }
+    // Langue des textes tirés du jeu : « langue= » dans local.ini, sinon EUfr en français et USen en anglais.
+    public static string LangueJeu() { return Reglage("langue", Anglais ? "USen" : "EUfr"); }
     static readonly Dictionary<string, string> local = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     static Chemins() {
@@ -45,6 +51,8 @@ public static class Chemins {
         Work = Path.Combine(Racine, "work");
         string don = Reglage("donnees", null);      // « donnees=D:\… » dans local.ini : les données de la carte ailleurs (autre disque)
         Data = Path.GetFullPath(!string.IsNullOrEmpty(don) ? don : Installe ? Path.Combine(Racine, "donnees") : Path.Combine(Projet, @"site\data")).TrimEnd('\\');
+        string itf = Reglage("interface", "").ToLowerInvariant();
+        Anglais = itf.StartsWith("en") || (!itf.StartsWith("fr") && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "fr");
         string e = Reglage("ecritures", "non").ToLowerInvariant();
         Ecritures = e == "oui" || e == "1" || e == "true" || e == "yes";
     }
@@ -85,6 +93,12 @@ public static class Chemins {
     // Arrête l'outil avec un message clair si le jeu n'est pas là où on le cherche.
     public static void VerifierJeu() {
         if (EstLeJeu(Jeu)) return;
+        if (Anglais) {
+            Console.Error.WriteLine("Game not found: " + Jeu + @"\romfs\romfs.bin and romfs\index.json are missing.");
+            Console.Error.WriteLine("Give the game folder (the one with romfs\\ and totk.exe): a line \"jeu=C:\\...\\game folder\"");
+            Console.Error.WriteLine("in " + Path.Combine(Racine, "local.ini") + ", or the TOTK_JEU environment variable.");
+            Environment.Exit(2);
+        }
         Console.Error.WriteLine("Jeu introuvable : " + Jeu + @"\romfs\romfs.bin et romfs\index.json manquent.");
         Console.Error.WriteLine("Indique le dossier du jeu (celui qui contient romfs\\ et totk.exe) : ligne « jeu=C:\\…\\dossier du jeu »");
         Console.Error.WriteLine("dans " + Path.Combine(Racine, "local.ini") + ", ou variable d'environnement TOTK_JEU.");

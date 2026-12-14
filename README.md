@@ -25,8 +25,8 @@ game files**.
    bar (5 to 15 minutes, 4.5 GB). It then opens in your browser; from then on it opens straight away.
 3. Keep the small launcher window open while you use the map: closing it stops the map.
 
-If a step fails, the window says why and keeps the full log (`work\fabrication.log`); "Réessayer" (retry) resumes where
-it stopped.
+If a step fails, the window says why and keeps the full log (`work\fabrication.log`); "Retry" resumes where it
+stopped.
 
 **Updates**: when a new version is published, a link to install it appears in the launcher window. Your data and
 settings are kept.
@@ -51,7 +51,7 @@ or copied into `tools\`.
 2. **Build the tools**: `tools\construire.cmd` (it also builds `serveur.exe` and the launcher `Carte 3D.exe`).
 3. **Build the data**: `fabriquer.cmd` (5 to 15 minutes, 4.5 GB in `site\data\`), or `Carte 3D.exe`. The list and order
    of the steps are in `tools\etapes.txt`; a finished step is not redone. For the game's texts in another language:
-   `fabriquer.cmd site\data USen` (codes: `EUfr` by default, `USen`, `EUen`, `EUde`, `EUes`, `EUit`, `JPja`…). The
+   `fabriquer.cmd site\data EUde` (see "Languages"). The
    script stops at the first error, with its message.
 4. **Open the map**: `Carte 3D.exe`, or `Lancer la carte 3D.cmd`, which starts the small local server and opens
    `http://localhost:8137/`. Keep the server window open while you use the map.
@@ -60,9 +60,19 @@ or copied into `tools\`.
 `work\installateur\Releases\`, with [Velopack](https://velopack.io). This needs the .NET SDK and the `vpk` tool
 (`dotnet tool install -g vpk`). The installer contains no game data.
 
+## Languages
+
+- **The map** is in English or French: it follows your browser's language, and "Language" in the display panel
+  changes it.
+- **The launcher and the tools** follow Windows (French on a French Windows, English otherwise); `interface=en` or
+  `interface=fr` in `local.ini` forces one.
+- **The texts taken from the game** (place, character and quest names) are in the language the data was built with:
+  `EUfr` on a French Windows, `USen` otherwise. To choose another one, add for example `langue=EUde` to `local.ini`
+  before building the data (codes: `USen`, `EUen`, `EUfr`, `EUde`, `EUes`, `EUit`, `JPja`…), then "Rebuild the data".
+
 ## With the game running
 
-Start the game, then click **"Suivre Link"** (follow Link) in the map. The server **reads** the memory of `totk.exe`:
+Start the game, then click **"Follow Link"** in the map. The server **reads** the memory of `totk.exe`:
 Link's position, the entities around him, the progress flags (shrines completed, Koroks found…). Without the game,
 progress is read from the most recent save (`profile\save`).
 
@@ -85,8 +95,7 @@ These writes change the memory of the running game and, when the game is closed,
 ## Limits
 
 - Windows only; a single game format (PC port 1.4.3).
-- The map's interface is in French for now (an English translation is in progress); the language of the texts taken
-  from the game can be chosen.
+- The interface exists in English and French only (see "Languages" below).
 - The finest terrain detail level and the detailed models are heavy: a decent graphics card helps.
 
 ## Contents

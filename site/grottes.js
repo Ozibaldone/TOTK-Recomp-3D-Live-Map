@@ -318,6 +318,8 @@ function caveGround(c, P) {
 
 const caves = { state: 'idle', list: [], prog: null, loads: 0, drawn: 0 };
 
+// textes d'état, traduits une seule fois (i18n.js) : caveVisible tourne à chaque image
+const CAVES_SEEN = t(' grottes en vue'), CAVE_SEEN = t(' grotte en vue'), CAVE_LOADING = t('chargement…'), SLICE_NONE = t('aucune');
 function caveStatus(text) {
   const el = document.getElementById('underState');
   if (el) el.textContent = text;
@@ -364,7 +366,7 @@ async function loadCaveList() {
     dirty = true;
   } catch (e) {
     caves.state = 'error';
-    caveStatus('grottes indisponibles');
+    caveStatus(t('grottes indisponibles'));
     console.warn('grottes :', e);
   }
 }
@@ -514,7 +516,7 @@ function caveVisible() {
   want.sort((a, b) => a[1] - b[1]);
   for (const [c] of want) { if (caves.loads >= CAVE_LOADS) break; loadCave(c); }
   caves.drawn = show.length;
-  if (under.on) caveStatus(show.length ? show.length + (show.length > 1 ? ' grottes en vue' : ' grotte en vue') : want.length ? 'chargement…' : '');
+  if (under.on) caveStatus(show.length ? show.length + (show.length > 1 ? CAVES_SEEN : CAVE_SEEN) : want.length ? CAVE_LOADING : '');
   return show;
 }
 
@@ -800,7 +802,7 @@ const CAVE_FRONT = gl ? gl.CCW : 0;      // sens des triangles du jeu vus de l'i
       // sans coupe, le curseur attend tout en haut : rien n'est rasé
       const v = slice.on ? String(Math.round(toP(slice.h) * 1000)) : range.max;
       if (range.value !== v) range.value = v;
-      const t = slice.on ? Math.round(slice.h / ui.exag - SEA).toLocaleString('fr-FR') + ' m' : 'aucune';
+      const t = slice.on ? Math.round(slice.h / ui.exag - SEA).toLocaleString(LOCALE) + ' m' : SLICE_NONE;
       if (out && out.textContent !== t) out.textContent = t;
     };
     window.addEventListener('carte:accueil', () => { if (box.checked || slice.on) { box.checked = false; box.dispatchEvent(new Event('change')); } });

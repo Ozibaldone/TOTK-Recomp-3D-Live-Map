@@ -23,7 +23,20 @@
   const wings = el.querySelector('.aile'), stem = el.querySelector('.tige'), shade = el.querySelector('.ombre'), high = el.querySelector('.haut');
   const bCone = document.getElementById('fCone'), bTurn = document.getElementById('fTurn'), bMirror = document.getElementById('fMirror');
 
-  const NAMES = { prof: 'Profondeurs', surface: 'Surface', ciel: 'Ciel' };
+  const NAMES = { prof: t('Profondeurs'), surface: t('Surface'), ciel: t('Ciel') };
+  // textes du bouton « Suivre Link » et de son info-bulle, traduits une seule fois (i18n.js) : refresh() suit chaque lecture du jeu
+  const TXT = {
+    follow: t('Suivre Link'),
+    noServer: t("Le suivi a besoin du serveur de la carte : relancer « Lancer la carte 3D.cmd »."),
+    noGame: t("Le jeu n'est pas lancé. Le suivi démarrera tout seul quand il le sera."),
+    noSave: t("Le jeu est lancé, sans partie en cours pour l'instant."),
+    inGame: t('Link est en jeu ('),
+    off: t('Suivi indisponible'), waitGame: t('En attente du jeu…'), waitSave: t('En attente de la partie…'),
+    on: t('Suivi de Link'), ride: t(' · sur '), away: t('Link est ailleurs : '),
+    tipStop: t(" Cliquer pour arrêter le suivi ; déplacer la carte l'arrête aussi."), tipWait: t(' Cliquer pour ne plus attendre.'),
+    tipAll: t(' Ouvrir la vue « Tout » pour le suivre partout.'), tipKeep: t(' Cliquer pour garder la caméra sur lui.'),
+    ground: t(' m du sol'), lastSave: t(' · à la dernière sauvegarde'),
+  };
   const DEEP_Y = -150, SKY_GAP = 250, HYST = 50;      // Profondeurs sous cette altitude du jeu ; Ciel à plus de SKY_GAP m du sol
   const FOLLOW_DIST = 260;                            // distance de vue prise au début du suivi quand on part de plus loin
   const CONE_HALF = 32 * Math.PI / 180, CONE_PX = 0.2; // demi-ouverture du cône ; sa longueur, en part de la distance à l'oeil
@@ -50,16 +63,16 @@
 
   function refresh() {
     const here = st.got && shows(st.level);
-    let t = 'Suivre Link', tip;
-    if (st.err) tip = "Le suivi a besoin du serveur de la carte : relancer « Lancer la carte 3D.cmd ».";
-    else if (!st.game) tip = "Le jeu n'est pas lancé. Le suivi démarrera tout seul quand il le sera.";
-    else if (!st.got) tip = "Le jeu est lancé, sans partie en cours pour l'instant.";
-    else tip = 'Link est en jeu (' + NAMES[st.level] + ').';
+    let t = TXT.follow, tip;
+    if (st.err) tip = TXT.noServer;
+    else if (!st.game) tip = TXT.noGame;
+    else if (!st.got) tip = TXT.noSave;
+    else tip = TXT.inGame + NAMES[st.level] + ').';
     if (follow.on) {
-      t = st.err ? 'Suivi indisponible' : !st.game ? 'En attente du jeu…' : !st.got ? 'En attente de la partie…'
-        : here ? 'Suivi de Link' + (LAYER.stack ? ' · ' + NAMES[st.level] : '') + (st.ride ? ' · sur ' + st.ride : '') : 'Link est ailleurs : ' + NAMES[st.level];
-      tip += here ? ' Cliquer pour arrêter le suivi ; déplacer la carte l\'arrête aussi.' : !st.got || st.err ? ' Cliquer pour ne plus attendre.' : ' Ouvrir la vue « Tout » pour le suivre partout.';
-    } else tip += ' Cliquer pour garder la caméra sur lui.';
+      t = st.err ? TXT.off : !st.game ? TXT.waitGame : !st.got ? TXT.waitSave
+        : here ? TXT.on + (LAYER.stack ? ' · ' + NAMES[st.level] : '') + (st.ride ? TXT.ride + st.ride : '') : TXT.away + NAMES[st.level];
+      tip += here ? TXT.tipStop : !st.got || st.err ? TXT.tipWait : TXT.tipAll;
+    } else tip += TXT.tipKeep;
     if (text.textContent !== t) text.textContent = t;
     if (btn.title !== tip) btn.title = tip;
     btn.setAttribute('aria-pressed', follow.on);
@@ -153,22 +166,22 @@
   const cxTop = cvTop.getContext('2d');
   // rang : ordre de dessin et priorité des noms ; nom : zoom (pixels par mètre) à partir duquel le nom est écrit
   const KINDS = {
-    e: { rang: 4, col: '#ff6a5c', mot: 'ennemi', nom: 0.9 },
-    k: { rang: 3, col: '#c8f062', mot: 'Korogu', nom: 0.9 },
-    n: { rang: 2, col: '#6ab8ff', mot: 'personnage', nom: 0.9 },
-    o: { rang: 1, col: '#ffa64d', mot: 'objet', nom: 1.8 },
-    a: { rang: 0, col: '#5ad695', mot: 'animal', nom: 2.6 },
-    d: { rang: 5, col: '#f6f0dc', mot: 'dragon', nom: 0 }      // les quatre dragons : voir « Dragons » plus bas
+    e: { rang: 4, col: '#ff6a5c', mot: t('ennemi'), nom: 0.9 },
+    k: { rang: 3, col: '#c8f062', mot: t('Korogu'), nom: 0.9 },
+    n: { rang: 2, col: '#6ab8ff', mot: t('personnage'), nom: 0.9 },
+    o: { rang: 1, col: '#ffa64d', mot: t('objet'), nom: 1.8 },
+    a: { rang: 0, col: '#5ad695', mot: t('animal'), nom: 2.6 },
+    d: { rang: 5, col: '#f6f0dc', mot: t('dragon'), nom: 0 }      // les quatre dragons : voir « Dragons » plus bas
   };
   const colOf = o => o.col || KINDS[o.cat].col;
-  const GENERIC = { e: 'Ennemi', k: 'Korogu', n: 'Personnage', o: 'Objet', a: 'Animal' };
-  const PREFIX = [['GameRomHorse', 'Cheval'], ['Animal_Fish', 'Poisson'], ['Item_Mushroom', 'Champignon'], ['Item_CookSet', 'Marmite'], ['TBox', 'Coffre'],
-    ['Enemy_Bee', "Essaim d'abeilles"], ['Npc_Korogu', 'Korogu'], ['Weapon_Sword', 'Épée'], ['Weapon_Lsword', 'Épée à deux mains'], ['Weapon_Spear', 'Lance'], ['Weapon_Bow', 'Arc'], ['Weapon_Shield', 'Bouclier'], ['Weapon_', 'Arme']];
+  const GENERIC = { e: t('Ennemi'), k: t('Korogu'), n: t('Personnage'), o: t('Objet'), a: t('Animal') };
+  const PREFIX = [['GameRomHorse', t('Cheval')], ['Animal_Fish', t('Poisson')], ['Item_Mushroom', t('Champignon')], ['Item_CookSet', t('Marmite')], ['TBox', t('Coffre')],
+    ['Enemy_Bee', t("Essaim d'abeilles")], ['Npc_Korogu', t('Korogu')], ['Weapon_Sword', t('Épée')], ['Weapon_Lsword', t('Épée à deux mains')], ['Weapon_Spear', t('Lance')], ['Weapon_Bow', t('Arc')], ['Weapon_Shield', t('Bouclier')], ['Weapon_', t('Arme')]];
   // Familles du filtre : [clé, nom, sorte (pour le signe et la couleur), sous-famille ?]. Animaux et objets sont
   // partagés d'après le début du nom interne (groupOf).
-  const GROUPS = [['d', 'Dragons', 'd'], ['e', 'Ennemis', 'e'], ['n', 'Personnages', 'n'], ['k', 'Korogus cachés', 'k'], ['q', 'Korogus à emmener', 'k', 1],
-    ['a', 'Animaux', 'a'], ['i', 'Insectes et petites bêtes', 'a', 1], ['p', 'Poissons', 'a', 1],
-    ['o', 'Matériaux et nourriture', 'o'], ['f', 'Étoiles filantes', 'o', 1], ['s', 'Esprits', 'o', 1], ['w', 'Armes', 'o', 1], ['c', 'Coffres', 'o', 1]];
+  const GROUPS = [['d', t('Dragons'), 'd'], ['e', t('Ennemis'), 'e'], ['n', t('Personnages'), 'n'], ['k', t('Korogus cachés'), 'k'], ['q', t('Korogus à emmener'), 'k', 1],
+    ['a', t('Animaux'), 'a'], ['i', t('Insectes et petites bêtes'), 'a', 1], ['p', t('Poissons'), 'a', 1],
+    ['o', t('Matériaux et nourriture'), 'o'], ['f', t('Étoiles filantes'), 'o', 1], ['s', t('Esprits'), 'o', 1], ['w', t('Armes'), 'o', 1], ['c', t('Coffres'), 'o', 1]];
   // Étoile filante : l'acteur qui tombe (FldObj_ShootingStar), puis le fragment d'étoile posé au sol, qui brille jusqu'à
   // ce qu'on le ramasse. Toutes deux ont leur faisceau (drawBeams) et ne sont pas soumises à la distance d'apparition.
   const STAR = { FldObj_ShootingStar: 1, Item_Ore_J: 1 };
@@ -201,7 +214,7 @@
   const farHides = o => !STAR[o.name] && en.dist < DIST_MAX && !!st.got && Math.hypot(o.tx - st.got.x, o.tz - st.got.z) > en.dist;
 
   // Noms que le jeu ne distingue pas : les deux Korogus d'une paire à réunir s'y appellent tous deux « Korogu ».
-  const OWN = { KorokCarryPassenger_Pair: 'Korogu à emmener', KorokCarry_Destination: 'Korogu qui attend son ami', FldObj_ShootingStar: 'Étoile filante' };
+  const OWN = { KorokCarryPassenger_Pair: t('Korogu à emmener'), KorokCarry_Destination: t('Korogu qui attend son ami'), FldObj_ShootingStar: t('Étoile filante') };
   // ───── Korogus à emmener : accordés à la partie ─────
   // Une fois le Korogu amené à son ami, le jeu garde quand même son acteur au point de départ, sans le montrer : la carte
   // l'affichait donc toujours « à emmener ». data/korogus.json (tools/korogus.exe) donne pour chacune des 100 paires le
@@ -225,7 +238,7 @@
   // ce qui reste à faire est montré. Tient aussi son nom à jour.
   function carryHidden(o) {
     const done = carryDone(o);
-    if (done !== o.wasDone) { o.wasDone = done; o.label = done ? 'Korogus réunis' : null; o.key = null; }
+    if (done !== o.wasDone) { o.wasDone = done; o.label = done ? t('Korogus réunis') : null; o.key = null; }
     if (!done) return false;
     const p = o.pair;
     if (o.carry === 1 && Math.hypot(p[1] - o.tx, p[2] - o.ty, p[3] - o.tz) < 6) return true;
@@ -595,8 +608,8 @@
   // Le panneau du filtre a une ligne par dragon, avec deux cases indépendantes : le dragon, son trajet.
   const DRAGON_LEN = 350, DRAGON_PX = 70;      // longueur d'un dragon (m) ; taille à l'écran à partir de laquelle son modèle 3D remplace son icône
   const DRAGONS = {
-    Enemy_Dragon_Fire: { nom: 'Ordrac', col: '#ff7d4f' }, Enemy_Dragon_Ice: { nom: 'Nedrac', col: '#8ed6ff' },
-    Enemy_Dragon_Electric: { nom: 'Rordrac', col: '#f0e25a' }, Enemy_Dragon_Light_001: { nom: 'Dragon blanc', col: '#f6f0dc' }
+    Enemy_Dragon_Fire: { nom: t('Ordrac'), col: '#ff7d4f' }, Enemy_Dragon_Ice: { nom: t('Nedrac'), col: '#8ed6ff' },
+    Enemy_Dragon_Electric: { nom: t('Rordrac'), col: '#f0e25a' }, Enemy_Dragon_Light_001: { nom: t('Dragon blanc'), col: '#f6f0dc' }
   };
   // hideD, hideT : dragons dont on a décoché le modèle, le trajet (panneau du filtre, une ligne par dragon)
   // height : écrire à côté du nom de chaque dragon sa hauteur au-dessus du sol (case du panneau du filtre)
@@ -673,10 +686,10 @@
       if (t.model) { /* le dragon est dessiné en 3D dans la scène */ }
       else if (t.sp) c.drawImage(t.sp, sx - t.rad, sy - t.rad, 2 * t.rad, 2 * t.rad);
       else { c.fillStyle = col; c.strokeStyle = 'rgba(8, 14, 13, .9)'; c.lineWidth = 1.2; c.beginPath(); c.arc(sx, sy, t.rad, 0, 2 * Math.PI); c.fill(); c.stroke(); }
-      const hm = t.hgt === null ? '' : Math.round(t.hgt).toLocaleString('fr-FR') + ' m du sol', hgt = hm && ' · ' + hm;
+      const hm = t.hgt === null ? '' : Math.round(t.hgt).toLocaleString(LOCALE) + TXT.ground, hgt = hm && ' · ' + hm;
       const named = en.labels !== false || t === over;      // noms décochés : il ne reste que la hauteur, si elle est demandée
       if (!named && !hm) continue;
-      const text = t === over ? o.label + ' · ' + NAMES[levelOf(o, null)] + hgt + (dr.live ? '' : ' · à la dernière sauvegarde') : named ? o.label + hgt : hm;
+      const text = t === over ? o.label + ' · ' + NAMES[levelOf(o, null)] + hgt + (dr.live ? '' : TXT.lastSave) : named ? o.label + hgt : hm;
       const tw = c.measureText(text).width + 10, x0 = sx - tw / 2, y0 = t.model ? sy - 36 : sy + t.rad + 4;      // modèle 3D : le nom au-dessus de la tête
       c.fillStyle = t === over ? 'rgba(10, 18, 17, .96)' : 'rgba(10, 18, 17, .8)';
       c.beginPath(); c.roundRect(x0, y0, tw, 16, 4); c.fill();
@@ -712,7 +725,7 @@
   if (fPanel && fName) {
     const lab = document.createElement('label');
     lab.className = 'field'; lab.htmlFor = 'entDist';
-    lab.innerHTML = 'Distance d’apparition <output for="entDist" style="float:right;color:var(--ink)"></output>';
+    lab.innerHTML = t('Distance d’apparition') + ' <output for="entDist" style="float:right;color:var(--ink)"></output>';
     fDist = document.createElement('input');
     Object.assign(fDist, { id: 'entDist', type: 'range', min: DIST_MIN, max: DIST_MAX, step: DIST_STEP });
     fDist.style.cssText = 'display:block;width:100%;margin:2px 0 0;accent-color:var(--accent)';
@@ -720,7 +733,7 @@
     fDistOut = lab.querySelector('output');
     const tip = document.createElement('small');
     tip.id = 'entDistTip'; tip.style.cssText = 'display:block;margin-top:3px';
-    tip.textContent = 'Esprits et fruits sur pied : jusqu’à ~700 m.';
+    tip.textContent = t('Esprits et fruits sur pied : jusqu’à ~700 m.');
     const field = fName.previousElementSibling && fName.previousElementSibling.classList.contains('field') ? fName.previousElementSibling : fName;
     field.before(lab, fDist, tip);
     fDist.addEventListener('input', () => { en.dist = +fDist.value; filterChanged(); });
@@ -744,8 +757,8 @@
     const opt = document.createElement('label');
     opt.className = 'row';
     opt.style.cssText = 'margin-top:11px;padding-top:10px;border-top:1px solid var(--line)';
-    opt.title = 'Écrit le nom des entités sous leur icône ; décochée, seul le nom de celle que la souris survole s’affiche';
-    opt.innerHTML = '<span>Noms sous les icônes</span><input type="checkbox">';
+    opt.title = t('Écrit le nom des entités sous leur icône ; décochée, seul le nom de celle que la souris survole s’affiche');
+    opt.innerHTML = '<span>' + t('Noms sous les icônes') + '</span><input type="checkbox">';
     const bn = opt.querySelector('input');
     bn.checked = en.labels !== false;
     bn.addEventListener('change', () => {
@@ -757,8 +770,8 @@
     const opt2 = document.createElement('label');
     opt2.className = 'row';
     opt2.style.cssText = 'margin-top:8px';
-    opt2.title = 'Rend plus transparentes les entités nettement au-dessus ou au-dessous de Link, ou de l’autre côté du sol (dans une grotte quand il est dehors, et l’inverse)';
-    opt2.innerHTML = '<span>Estomper selon l’étage</span><input type="checkbox">';
+    opt2.title = t('Rend plus transparentes les entités nettement au-dessus ou au-dessous de Link, ou de l’autre côté du sol (dans une grotte quand il est dehors, et l’inverse)');
+    opt2.innerHTML = '<span>' + t('Estomper selon l’étage') + '</span><input type="checkbox">';
     const bf = opt2.querySelector('input');
     bf.checked = en.fade !== false;
     bf.addEventListener('change', () => {
@@ -770,8 +783,8 @@
     const opt3 = document.createElement('label');
     opt3.className = 'row';
     opt3.style.cssText = 'margin-top:8px';
-    opt3.title = 'Colonne de lumière sur les balises posées dans le jeu et sur les étoiles filantes, visible de partout';
-    opt3.innerHTML = '<span>Faisceaux de lumière</span><input type="checkbox">';
+    opt3.title = t('Colonne de lumière sur les balises posées dans le jeu et sur les étoiles filantes, visible de partout');
+    opt3.innerHTML = '<span>' + t('Faisceaux de lumière') + '</span><input type="checkbox">';
     const bb = opt3.querySelector('input');
     bb.checked = en.beams !== false;
     bb.addEventListener('change', () => {
@@ -786,14 +799,14 @@
   function dragonRows(host) {
     const head = document.createElement('div');
     head.className = 'row sub duo drh'; head.setAttribute('aria-hidden', 'true');
-    head.innerHTML = '<span></span><small>Dragon</small><small>Trajet</small>';
+    head.innerHTML = '<span></span><small>' + t('Dragon') + '</small><small>' + t('Trajet') + '</small>';
     host.appendChild(head);
     for (const [name, info] of Object.entries(DRAGONS)) {
       const row = document.createElement('div');
       row.className = 'row sub duo';
-      row.innerHTML = '<span><i style="background:' + info.col + '"></i>' + info.nom + '</span><label title="Le dragon"><input type="checkbox"></label><label title="Son trajet"><input type="checkbox"></label>';
+      row.innerHTML = '<span><i style="background:' + info.col + '"></i>' + info.nom + '</span><label title="' + t('Le dragon') + '"><input type="checkbox"></label><label title="' + t('Son trajet') + '"><input type="checkbox"></label>';
       const [bd, bt] = row.querySelectorAll('input');
-      bd.setAttribute('aria-label', info.nom + ' : le dragon'); bt.setAttribute('aria-label', info.nom + ' : son trajet');
+      bd.setAttribute('aria-label', info.nom + t(' : le dragon')); bt.setAttribute('aria-label', info.nom + t(' : son trajet'));
       bd.checked = !dr.hideD.has(name); bt.checked = !dr.hideT.has(name);
       bd.addEventListener('change', () => { if (bd.checked) dr.hideD.delete(name); else dr.hideD.add(name); filterChanged(); });
       bt.addEventListener('change', () => { if (bt.checked) dr.hideT.delete(name); else dr.hideT.add(name); filterChanged(); });
@@ -803,7 +816,7 @@
     // une option d'affichage, pas un filtre : la hauteur de chaque dragon au-dessus du sol, à côté de son nom
     const opt = document.createElement('div');
     opt.className = 'row sub';
-    opt.innerHTML = '<label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="Écrit à côté du nom de chaque dragon sa hauteur au-dessus du sol, à l’aplomb de sa tête"><input type="checkbox">Hauteur au-dessus du sol</label>';
+    opt.innerHTML = '<label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="' + t('Écrit à côté du nom de chaque dragon sa hauteur au-dessus du sol, à l’aplomb de sa tête') + '"><input type="checkbox">' + t('Hauteur au-dessus du sol') + '</label>';
     const bh = opt.querySelector('input');
     bh.checked = dr.height;
     bh.addEventListener('change', () => {
@@ -828,7 +841,7 @@
       localStorage.setItem('carte3d.suivi.distance', String(en.dist));
     } catch (e) { /* stockage indisponible */ }
     const active = en.hide.size > 0 || !!en.text || dr.hideD.size > 0 || dr.hideT.size > 0 || en.dist < DIST_MAX;
-    if (fDist) { fDist.value = en.dist; fDistOut.textContent = en.dist < DIST_MAX ? 'jusqu’à ' + en.dist + ' m de Link' : 'toutes'; }
+    if (fDist) { fDist.value = en.dist; fDistOut.textContent = en.dist < DIST_MAX ? t('jusqu’à {0} m de Link', en.dist) : t('toutes'); }
     for (const r of dRows) r.row.classList.toggle('off', en.hide.has('d'));      // famille décochée : ses lignes n'agissent plus
     sync3d();
     if (bFilter) bFilter.classList.toggle('on', active);      // pastille : quelque chose est caché
@@ -1139,7 +1152,7 @@
       if (stem.style.display !== seen) stem.style.display = shade.style.display = seen;
       stem.setAttribute('x2', gx.toFixed(1)); stem.setAttribute('y2', gy.toFixed(1));
       shade.setAttribute('cx', gx.toFixed(1)); shade.setAttribute('cy', gy.toFixed(1)); shade.setAttribute('ry', Math.max(1.5, 8 * Math.sin(cam.pitch)).toFixed(1));
-      const t = air.h >= 1000 ? (air.h / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(air.h) + ' m';
+      const t = air.h >= 1000 ? (air.h / 1000).toFixed(1).replace('.', DECIMAL) + ' km' : Math.round(air.h) + ' m';
       if (high.textContent !== t) high.textContent = t;
       high.style.transform = 'translate(' + (gx / 2 + 14).toFixed(1) + 'px, calc(' + (gy / 2).toFixed(1) + 'px - 50%))';
     }

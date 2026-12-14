@@ -8,15 +8,15 @@
 //   structs : dossier des structures (tools/structures.exe)
 //   base    : altitude du jeu correspondant à l'altitude 0 des tuiles (les Profondeurs sont rangées de 0 à 800 m, comme la Surface)
 const LAYERS = {
-  surface: { name: 'Surface', data: 'data/surface/', structs: 'data/structures/', base: 0 },
+  surface: { name: t('Surface'), data: 'data/surface/', structs: 'data/structures/', base: 0 },
   // ciel : pas de relief propre, on montre celui de la Surface en contrebas, avec sa propre carte 2D ; les îles sont des
   // objets et des maillages (isles). La carte 2D du ciel (skyMap) n'est appliquée qu'à eux : sur le sol, elle y imprimait le dessin des îles
-  ciel: { name: 'Ciel', data: 'data/surface/', marks: 'data/ciel/reperes.json', structs: 'data/ciel/structures/', base: 0, top: 3000, isles: true, skyMap: 'data/ciel/g/', view: [330, 1230, 2600] },
+  ciel: { name: t('Ciel'), data: 'data/surface/', marks: 'data/ciel/reperes.json', structs: 'data/ciel/structures/', base: 0, top: 3000, isles: true, skyMap: 'data/ciel/g/', view: [330, 1230, 2600] },
   // profondeurs : tuiles décalées de 1300 m (altitude du jeu = altitude des tuiles + base), lumière de caverne (dark)
-  profondeurs: { name: 'Profondeurs', data: 'data/profondeurs/', structs: 'data/profondeurs/structures/', base: -1300, top: 1100, dark: true },
+  profondeurs: { name: t('Profondeurs'), data: 'data/profondeurs/', structs: 'data/profondeurs/structures/', base: -1300, top: 1100, dark: true },
   // tout : les trois cartes à leur altitude réelle. Le repère est celui de la Surface ; les îles du ciel (sky) flottent
   // au-dessus, les Profondeurs (deep) sont un second relief dessiné 1 300 m plus bas (voir newTerrain et render()).
-  tout: { name: 'Tout', data: 'data/surface/', structs: 'data/structures/', base: 0, top: 3000, stack: true, skyMap: 'data/ciel/g/',
+  tout: { name: t('Tout'), data: 'data/surface/', structs: 'data/structures/', base: 0, top: 3000, stack: true, skyMap: 'data/ciel/g/',
     sky: { marks: 'data/ciel/reperes.json', structs: 'data/ciel/structures/' },
     deep: { data: 'data/profondeurs/', marks: 'data/profondeurs/reperes.json', structs: 'data/profondeurs/structures/', base: -1300 } },
 };
@@ -2178,6 +2178,8 @@ function render() {
 const $ = id => document.getElementById(id);
 const fmt = v => (v < 0 ? '−' : '') + String(Math.abs(Math.round(v))).padStart(4, '0');
 let cursor = null, hashTimer = 0, moved = false;
+// textes du bandeau, traduits une seule fois (i18n.js) : hud() tourne à chaque image
+const HUD_CAM = t('Caméra à <b>'), HUD_AIM = t(' · visée à <b>'), HUD_CUT = t(' · coupe à <b>'), HUD_TILES = t(' tuiles'), PCT = t(' %');
 
 function hud() {
   if (cursor) {
@@ -2189,10 +2191,10 @@ function hud() {
   const tiltA = cam.pitch;
   $('tiltNeedle').setAttribute('x2', (10 + 36 * Math.cos(tiltA)).toFixed(1)); $('tiltNeedle').setAttribute('y2', (48 - 36 * Math.sin(tiltA)).toFixed(1));
   $('tiltOut').textContent = Math.round(tiltA * 180 / Math.PI) + '°';
-  $('zoomOut').textContent = Math.log2(MAX_DIST / cam.dist).toFixed(1).replace('.', ',');
-  $('zoomDist').textContent = cam.dist >= 1000 ? (cam.dist / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(cam.dist) + ' m';
+  $('zoomOut').textContent = Math.log2(MAX_DIST / cam.dist).toFixed(1).replace('.', DECIMAL);
+  $('zoomDist').textContent = cam.dist >= 1000 ? (cam.dist / 1000).toFixed(1).replace('.', DECIMAL) + ' km' : Math.round(cam.dist) + ' m';
   const alt = V.eye[1] / ui.exag - SEA;
-  $('statusText').innerHTML = 'Caméra à <b>' + Math.round(alt).toLocaleString('fr-FR') + ' m</b>' + (under.on || cam.up > 0.5 ? ' · visée à <b>' + Math.round(cam.y / ui.exag - SEA).toLocaleString('fr-FR') + ' m</b>' : '') + (slice.on ? ' · coupe à <b>' + Math.round(slice.h / ui.exag - SEA).toLocaleString('fr-FR') + ' m</b>' : '') + ' · ' + (drawList.length + (deepShown ? DEEP.drawList.length : 0)) + ' tuiles';
+  $('statusText').innerHTML = HUD_CAM + Math.round(alt).toLocaleString(LOCALE) + ' m</b>' + (under.on || cam.up > 0.5 ? HUD_AIM + Math.round(cam.y / ui.exag - SEA).toLocaleString(LOCALE) + ' m</b>' : '') + (slice.on ? HUD_CUT + Math.round(slice.h / ui.exag - SEA).toLocaleString(LOCALE) + ' m</b>' : '') + ' · ' + (drawList.length + (deepShown ? DEEP.drawList.length : 0)) + HUD_TILES;
   $('spin').classList.toggle('idle', !(activeLoads || mapLoads));      // le rond tourne tant que des tuiles arrivent
   if (slice.sync) slice.sync();
   clearTimeout(hashTimer);
@@ -2368,13 +2370,13 @@ function bindUI() {
   $('sun').addEventListener('input', e => {
     ui.sunHour = +e.target.value;
     const h = Math.floor(ui.sunHour), m = Math.round((ui.sunHour - h) * 60);
-    $('sunOut').textContent = h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : ''); dirty = true;
+    $('sunOut').textContent = LANG === 'en' ? ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM') : h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : ''); dirty = true;
   });
   // mélange des couleurs : fondu entre les couleurs de la 3D (0) et la carte 2D du jeu (1), mémorisé par le navigateur ;
   // 80 % tant que rien n'a été réglé (valeur du curseur dans index.html)
   const setBlend = v => {
     ui.blend = Math.max(0, Math.min(1, v)); dirty = true;
-    $('blendOut').textContent = Math.round(ui.blend * 100) + ' %';
+    $('blendOut').textContent = Math.round(ui.blend * 100) + PCT;
   };
   let saved = null;
   try { saved = localStorage.getItem('carte3d.sol'); } catch (err) { /* stockage indisponible */ }
@@ -2455,9 +2457,9 @@ async function loadTerrain(c) {
 }
 
 async function start() {
-  if (!gl) return fatal('WebGL 2 indisponible', "Ce navigateur ne peut pas afficher la carte 3D. Essayez avec une version récente de Chrome, Edge ou Firefox.");
+  if (!gl) return fatal(t('WebGL 2 indisponible'), t("Ce navigateur ne peut pas afficher la carte 3D. Essayez avec une version récente de Chrome, Edge ou Firefox."));
   try { await loadTerrain(MAIN); } catch (e) {
-    return fatal('Données introuvables', "Le dossier " + MAIN.data + " est vide ou le site n'est pas servi par serveur.exe. Lancez « Lancer la carte 3D.cmd ».");
+    return fatal(t('Données introuvables'), t("Le dossier {0} est vide ou le site n'est pas servi par serveur.exe. Lancez « Lancer la carte 3D.cmd ».", MAIN.data));
   }
   HS = MAIN.HS; maxLevel = MAIN.maxLevel;
   if (DEEP) try { await loadTerrain(DEEP); } catch (e) { console.warn('Profondeurs indisponibles :', e); DEEP.index.clear(); }
@@ -2489,7 +2491,7 @@ async function start() {
   const loop = now => {
     requestAnimationFrame(loop);
     const gap = now - last, dt = Math.min(0.1, gap / 1000); last = now;
-    if (root.state === 'error') return fatal('Tuile de base illisible', MAIN.data + 'h/0/0_0.png n\'a pas pu être chargée.');
+    if (root.state === 'error') return fatal(t('Tuile de base illisible'), t("{0}h/0/0_0.png n'a pas pu être chargée.", MAIN.data));
     if (root.state !== 'ready') return;
     bindUI.keys(dt);
     aimTick(now);

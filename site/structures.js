@@ -472,8 +472,8 @@ function texStatus() {
   const el = document.getElementById('texState');
   if (!el) return;
   const sets = []; for (const s of STRUCT_SETS) { sets.push(s); if (s.hd) sets.push(s.hd); }
-  el.textContent = !structures.tex ? '' : structTex.state === 'error' ? 'absentes' : structTex.state === 'loading' || sets.some(s => s.uvState === 'loading') ? 'chargement…'
-    : sets.some(s => s.uvState === 'error') ? 'incomplètes' : '';
+  el.textContent = !structures.tex ? '' : structTex.state === 'error' ? t('absentes') : structTex.state === 'loading' || sets.some(s => s.uvState === 'loading') ? t('chargement…')
+    : sets.some(s => s.uvState === 'error') ? t('incomplètes') : '';
 }
 const structures = { multi: undefined, on: true, rocks: true, trees: true, hd: false, tex: false, hdFam: [true, true, true, true], texFam: [true, true, true, true], hdPx: HD_FULL_PX, hTex: null, prog: null, drawn: 0, over: STRUCT_OVER, overPx: 1.5, overCull: false };
 
@@ -486,14 +486,14 @@ function structStatus(text) {
 function structCount() {
   let n = 0;
   for (const s of STRUCT_SETS) if (s.state === 'ready' && !s.tree && !s.water) n += s.objects;
-  return STRUCT_SETS.some(s => s.state === 'loading' && !s.tree && !s.water) ? 'chargement…' : n ? n.toLocaleString('fr-FR') + ' objets' : 'indisponibles';
+  return STRUCT_SETS.some(s => s.state === 'loading' && !s.tree && !s.water) ? t('chargement…') : n ? n.toLocaleString(LOCALE) + t(' objets') : t('indisponibles');
 }
 
 async function loadStructures(structures) {            // structures : un jeu de STRUCT_SETS
   const STRUCT_DATA = structures.dir, set = structures;
   if (set.state !== 'idle') return;
   set.state = 'loading';
-  if (set.isHd) hdStatus(); else if (!set.tree && !set.water && structBoxOn()) structStatus('chargement…');
+  if (set.isHd) hdStatus(); else if (!set.tree && !set.water && structBoxOn()) structStatus(t('chargement…'));
   try {
     const r = await fetch(STRUCT_DATA + 'structures.json');
     if (!r.ok) throw new Error('structures.json ' + r.status);
@@ -585,8 +585,8 @@ function hdStatus() {
   const el = document.getElementById('hdState');
   if (!el) return;
   const tw = STRUCT_SETS.filter(s => s.hd).map(s => s.hd), asked = tw.filter(s => s.state !== 'idle');
-  el.textContent = !structures.hd ? '' : asked.some(s => s.state === 'loading') ? 'chargement…'
-    : asked.length && asked.every(s => s.state === 'error') ? 'absents' : asked.some(s => s.state === 'error') ? 'incomplets' : '';
+  el.textContent = !structures.hd ? '' : asked.some(s => s.state === 'loading') ? t('chargement…')
+    : asked.length && asked.every(s => s.state === 'error') ? t('absents') : asked.some(s => s.state === 'error') ? t('incomplets') : '';
 }
 const structBoxOn = () => { const b = document.getElementById('structures'); return !b || b.checked; };
 
@@ -927,13 +927,13 @@ function cutGround(P, cutR) {
     const row = document.createElement('div');
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', what);
     row.className = 'fam';      // une famille par ligne, en retrait sous l'option (style dans index.html)
-    [['constructions', 'Constructions'], ['rochers', 'Rochers'], ['arbres', 'Arbres'], ['sol', 'Sol']].forEach(([k, label], i) => {
+    [['constructions', t('Constructions')], ['rochers', t('Rochers')], ['arbres', t('Arbres')], ['sol', t('Sol')]].forEach(([k, label], i) => {
       let v = null;
       try { v = localStorage.getItem(key + '.' + k); } catch (e) { /* stockage indisponible */ }
       arr[i] = v !== '0';
       const l = document.createElement('label');
       l.className = 'row check';
-      l.title = what + ' : ' + label.toLowerCase();
+      l.title = what + t(' : ') + label.toLowerCase();
       l.innerHTML = '<span>' + label + '</span><input type="checkbox">';
       const b = l.querySelector('input');
       b.checked = arr[i];
@@ -948,8 +948,8 @@ function cutGround(P, cutR) {
     box.addEventListener('change', sync); sync();
     host.after(row);
   };
-  famRow(document.getElementById('hdModels'), 'carte3d.hd.modeles', structures.hdFam, 'Modèles détaillés', hdStatus);
-  famRow(bTex, 'carte3d.hd.textures', structures.texFam, 'Vraies textures', texStatus);
+  famRow(document.getElementById('hdModels'), 'carte3d.hd.modeles', structures.hdFam, t('Modèles détaillés'), hdStatus);
+  famRow(bTex, 'carte3d.hd.textures', structures.texFam, t('Vraies textures'), texStatus);
   check('hdShadow', 'carte3d.hd.ombres', v => { shadow.on = v; });
   const soft = check('skyBlur', 'carte3d.flou', v => { blur.on = v; });
   if (soft && !(LAYER.isles || LAYER.stack)) soft.closest('label').style.display = 'none';
@@ -959,11 +959,11 @@ function cutGround(P, cutR) {
   try { saved = localStorage.getItem('carte3d.structures'); } catch (e) { /* stockage indisponible */ }
   if (saved === '0') box.checked = false;
   structures.on = box.checked;
-  if (!structures.on) structStatus('masquées');
+  if (!structures.on) structStatus(t('masquées'));
   box.addEventListener('change', () => {
     structures.on = box.checked;
     try { localStorage.setItem('carte3d.structures', box.checked ? '1' : '0'); } catch (e) { /* idem */ }
-    if (!box.checked) structStatus('masquées');
+    if (!box.checked) structStatus(t('masquées'));
     else structStatus(structCount());
     dirty = true;
   });

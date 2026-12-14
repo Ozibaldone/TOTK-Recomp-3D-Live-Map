@@ -3,53 +3,54 @@
 // Données : reperes.json de la carte affichée (MARK_DATA, produit par tools/reperes.exe). S'appuie sur l'état global de app.js (cam, V, ui…).
 (() => {
   const GROUPS = [
-    { id: 'shrine', label: 'Sanctuaires', cats: ['shrine'], on: true },
-    { id: 'tower', label: 'Tours', cats: ['tower'], on: true },
-    { id: 'stable', label: 'Relais', cats: ['stable'], on: true },
-    { id: 'city', label: 'Villages et donjons', cats: ['city', 'dungeon'], on: true },
-    { id: 'root', label: 'Racines de lumière', cats: ['root'], on: true },
-    { id: 'chasm', label: 'Abîmes', cats: ['chasm'], on: true },
-    { id: 'tear', label: 'Géoglyphes', cats: ['tear'], on: true },
-    { id: 'well', label: 'Puits', cats: ['well'], on: true },
-    { id: 'cave', label: 'Grottes', cats: ['cave'], on: true },
-    { id: 'shop', label: 'Boutiques', cats: ['shop'], on: false },
-    { id: 'place', label: 'Noms de lieux', cats: ['place1', 'place2', 'place3'], on: true },
-    { id: 'gacha', label: 'Générateurs', cats: ['gacha'], on: true },
-    { id: 'smelt', label: 'Golems raffineurs', cats: ['smelt'], on: true },
-    { id: 'battery', label: 'Générateurs de cellules', cats: ['battery'], on: true },
-    { id: 'korok', label: 'Korogus', cats: ['korok'], on: false },
+    { id: 'shrine', label: t('Sanctuaires'), cats: ['shrine'], on: true },
+    { id: 'tower', label: t('Tours'), cats: ['tower'], on: true },
+    { id: 'stable', label: tc('Relais', 'pluriel'), cats: ['stable'], on: true },
+    { id: 'city', label: t('Villages et donjons'), cats: ['city', 'dungeon'], on: true },
+    { id: 'root', label: t('Racines de lumière'), cats: ['root'], on: true },
+    { id: 'chasm', label: t('Abîmes'), cats: ['chasm'], on: true },
+    { id: 'tear', label: t('Géoglyphes'), cats: ['tear'], on: true },
+    { id: 'well', label: tc('Puits', 'pluriel'), cats: ['well'], on: true },
+    { id: 'cave', label: t('Grottes'), cats: ['cave'], on: true },
+    { id: 'shop', label: t('Boutiques'), cats: ['shop'], on: false },
+    { id: 'place', label: t('Noms de lieux'), cats: ['place1', 'place2', 'place3'], on: true },
+    { id: 'gacha', label: t('Générateurs'), cats: ['gacha'], on: true },
+    { id: 'smelt', label: t('Golems raffineurs'), cats: ['smelt'], on: true },
+    { id: 'battery', label: t('Générateurs de cellules'), cats: ['battery'], on: true },
+    { id: 'korok', label: t('Korogus'), cats: ['korok'], on: false },
     // personnages qui donnent des quêtes annexes (data/quetes.json, tools/quetes.exe), état lu dans la partie
-    { id: 'quest', label: 'Donneurs de quêtes', cats: ['quest'], on: true },
+    { id: 'quest', label: t('Donneurs de quêtes'), cats: ['quest'], on: true },
     // posés par le joueur sur la carte du jeu, lus dans sa sauvegarde (voir « progression de la partie » plus bas)
-    { id: 'stamp', label: 'Tampons du jeu', cats: ['stamp'], on: true },
-    { id: 'pin', label: 'Balises du jeu', cats: ['pin'], on: true },
+    { id: 'stamp', label: t('Tampons du jeu'), cats: ['stamp'], on: true },
+    { id: 'pin', label: t('Balises du jeu'), cats: ['pin'], on: true },
   ];
   // range : distance d'affichage ; near : distance sous laquelle le nom accompagne l'icône ; fly : distance d'arrivée
   const STYLE = {
-    tower: { range: Infinity, near: 5000, prio: 9, fly: 900, kind: 'Tour' },
-    city: { range: Infinity, near: 9000, prio: 8, fly: 1100, kind: 'Village' },
-    dungeon: { range: Infinity, near: 9000, prio: 8, fly: 1500, kind: 'Donjon' },
-    place1: { range: Infinity, prio: 7, fly: 3500, text: true, font: '600 13px Georgia, serif', kind: 'Lieu' },
-    stable: { range: 16000, near: 3500, prio: 6, fly: 600, kind: 'Relais' },
-    chasm: { range: 16000, near: 3500, prio: 6, fly: 900, kind: 'Abîme' },
-    shrine: { range: 11000, near: 2200, prio: 5, fly: 500, kind: 'Sanctuaire' },
-    root: { range: 11000, near: 2200, prio: 5, fly: 500, kind: 'Racine de lumière' },
-    tear: { range: 16000, near: 3500, prio: 5, fly: 1400, kind: 'Géoglyphe' },
-    place2: { range: 9000, prio: 4, fly: 2000, text: true, font: 'italic 12.5px Georgia, serif', kind: 'Lieu' },
-    place3: { range: 3600, prio: 3, fly: 1200, text: true, font: 'italic 11.5px Georgia, serif', kind: 'Lieu' },
-    well: { range: 4500, near: 1300, prio: 2, fly: 350, kind: 'Puits' },
-    cave: { range: 4500, near: 1300, prio: 2, fly: 450, kind: 'Grotte' },
-    shop: { range: 1500, near: 500, prio: 1, fly: 250, kind: 'Boutique' },
-    gacha: { range: 9000, near: 1500, prio: 5, fly: 400, kind: 'Générateur' },
-    smelt: { range: 9000, near: 2200, prio: 5, fly: 400, kind: 'Golem raffineur' },
-    battery: { range: 11000, near: 2200, prio: 5, fly: 400, kind: 'Générateur de cellules' },
-    korok: { range: 2600, prio: 1, fly: 250, kind: 'Korogu' },
-    quest: { range: 11000, near: 1300, prio: 6, fly: 300, kind: 'Donneur de quêtes' },      // portée et priorité relevées le 2026-12-08 : à 4,5 km et priorité 4, aucun en vue d'ensemble
-    stamp: { range: 16000, near: 1200, prio: 6, fly: 500, kind: 'Tampon' },
-    pin: { range: Infinity, near: 3500, prio: 8, fly: 500, kind: 'Balise' },
+    tower: { range: Infinity, near: 5000, prio: 9, fly: 900, kind: t('Tour') },
+    city: { range: Infinity, near: 9000, prio: 8, fly: 1100, kind: t('Village') },
+    dungeon: { range: Infinity, near: 9000, prio: 8, fly: 1500, kind: t('Donjon') },
+    place1: { range: Infinity, prio: 7, fly: 3500, text: true, font: '600 13px Georgia, serif', kind: t('Lieu') },
+    stable: { range: 16000, near: 3500, prio: 6, fly: 600, kind: t('Relais') },
+    chasm: { range: 16000, near: 3500, prio: 6, fly: 900, kind: t('Abîme') },
+    shrine: { range: 11000, near: 2200, prio: 5, fly: 500, kind: t('Sanctuaire') },
+    root: { range: 11000, near: 2200, prio: 5, fly: 500, kind: t('Racine de lumière') },
+    tear: { range: 16000, near: 3500, prio: 5, fly: 1400, kind: t('Géoglyphe') },
+    place2: { range: 9000, prio: 4, fly: 2000, text: true, font: 'italic 12.5px Georgia, serif', kind: t('Lieu') },
+    place3: { range: 3600, prio: 3, fly: 1200, text: true, font: 'italic 11.5px Georgia, serif', kind: t('Lieu') },
+    well: { range: 4500, near: 1300, prio: 2, fly: 350, kind: t('Puits') },
+    cave: { range: 4500, near: 1300, prio: 2, fly: 450, kind: t('Grotte') },
+    shop: { range: 1500, near: 500, prio: 1, fly: 250, kind: t('Boutique') },
+    gacha: { range: 9000, near: 1500, prio: 5, fly: 400, kind: t('Générateur') },
+    smelt: { range: 9000, near: 2200, prio: 5, fly: 400, kind: t('Golem raffineur') },
+    battery: { range: 11000, near: 2200, prio: 5, fly: 400, kind: t('Générateur de cellules') },
+    korok: { range: 2600, prio: 1, fly: 250, kind: t('Korogu') },
+    quest: { range: 11000, near: 1300, prio: 6, fly: 300, kind: t('Donneur de quêtes') },      // portée et priorité relevées le 2026-12-08 : à 4,5 km et priorité 4, aucun en vue d'ensemble
+    stamp: { range: 16000, near: 1200, prio: 6, fly: 500, kind: t('Tampon') },
+    pin: { range: Infinity, near: 3500, prio: 8, fly: 500, kind: t('Balise') },
   };
   const MAX_SHOWN = 260;
-  const LAY_NAME = ['', 'Ciel', 'Profondeurs'];
+  const LAY_NAME = ['', t('Ciel'), t('Profondeurs')];
+  const SEP = t(' : ');      // « Sorte : nom » ; traduit une seule fois (i18n.js)
   // icônes du jeu (tools/images.exe icones) : fichier par catégorie, sauf boutiques et temples qui portent le leur
   const ICON = { root: 'root', shrine: 'shrine', tower: 'tower', stable: 'stable', city: 'village', dungeon: 'castle', well: 'well', cave: 'cave', chasm: 'chasm', tear: 'tear', shop: 'shop-general',
     gacha: 'gacha', smelt: 'smelt', battery: 'battery', korok: 'korok', stamp: 'stamp-6', pin: 'pin-1', quest: 'quest' };
@@ -85,7 +86,7 @@
       d.firstChild.width = d.firstChild.height = k.size;
       d.style.setProperty('--s', k.size + 'px');      // place de la coche « fait »
       d.lastChild.textContent = k.label || k.name;
-      d.setAttribute('aria-label', k.own || k.s.kind === k.name ? k.label || k.name : k.s.kind + ' : ' + k.name);      // sans redite : « Générateur : Planeur, Turbine », pas « Générateur : Générateur »
+      d.setAttribute('aria-label', k.own || k.s.kind === k.name ? k.label || k.name : k.s.kind + SEP + k.name);      // sans redite : « Générateur : Planeur, Turbine », pas « Générateur : Générateur »
       d.addEventListener('click', () => select(k));
       d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); goOpen(e, k); });
     }
@@ -299,18 +300,18 @@
     const k = goMark, h = [];
     if (k && k.cat === 'quest') {
       const qs = questList(k);
-      h.push('<div class="ctx-head"><img src="data/icones/' + k.icon + '.png" alt=""><div><strong>' + esc(k.name) + '</strong><small>' + qs.length + (qs.length > 1 ? ' quêtes' : ' quête') + '</small></div></div>',
-        '<ul class="ctx-quests" aria-label="Quêtes de ' + esc(k.name) + '">'
+      h.push('<div class="ctx-head"><img src="data/icones/' + k.icon + '.png" alt=""><div><strong>' + esc(k.name) + '</strong><small>' + qs.length + (qs.length > 1 ? t(' quêtes') : t(' quête')) + '</small></div></div>',
+        '<ul class="ctx-quests" aria-label="' + t('Quêtes de {0}', esc(k.name)) + '">'
         + qs.map(q => '<li class="quest" data-state="' + q.state + '"><b>' + esc(q.title) + '</b>' + (q.text ? '<p>' + esc(q.text) + '</p>' : '') + '</li>').join('') + '</ul>',
-        '<hr class="ctx-sep">', goItem('orbit', 'Aller ici et orbiter'));
+        '<hr class="ctx-sep">', goItem('orbit', t('Aller ici et orbiter')));
     } else {
-      h.push(goItem('orbit', 'Aller ici et orbiter'));
-      if (canWarp(k)) h.push(goItem('warp', 'Se téléporter ici'));
-      if (game.ecrire && k && k.own && (k.cat === 'stamp' || (k.cat === 'pin' && k.slot !== undefined))) h.push(goItem('drop', k.cat === 'stamp' ? 'Retirer ce tampon' : 'Retirer cette balise'));
+      h.push(goItem('orbit', t('Aller ici et orbiter')));
+      if (canWarp(k)) h.push(goItem('warp', t('Se téléporter ici')));
+      if (game.ecrire && k && k.own && (k.cat === 'stamp' || (k.cat === 'pin' && k.slot !== undefined))) h.push(goItem('drop', k.cat === 'stamp' ? t('Retirer ce tampon') : t('Retirer cette balise')));
       if (goStamp && game.ecrire) {
         h.push('<hr class="ctx-sep">',
-          goGrid('stamp', 'Poser un tampon ici', '', STAMPS.slice(1).map((n, i) => [i + 1, 'stamp-' + (i + 1), n, 'Tampon ' + n])),
-          goGrid('pin', 'Poser une balise ici', ' pins', PINS.slice(1).map((n, i) => [i + 1, 'pin-' + (i + 1), cap(n), 'Balise ' + n])));
+          goGrid('stamp', t('Poser un tampon ici'), '', STAMPS.slice(1).map((n, i) => [i + 1, 'stamp-' + (i + 1), n, t('Tampon {0}', n)])),
+          goGrid('pin', t('Poser une balise ici'), ' pins', PINS.slice(1).map((n, i) => [i + 1, 'pin-' + (i + 1), cap(n), t('Balise {0}', n)])));
       }
     }
     h.push('<p class="ctx-status" role="status"></p>');
@@ -386,22 +387,22 @@
     goBusy = true;
     try {
       if (act === 'warp') {
-        goSay('Voyage vers ' + k.name + '…');
+        goSay(tr('Voyage vers {0}…', k.name));
         const j = await post('teleporter?id=' + encodeURIComponent(k.id));
-        goSay(j.ok ? 'Link est arrivé : ' + k.name + '.' : WARP_WHY[j.raison] || 'Téléportation impossible (' + (j.raison || 'serveur') + ').', !j.ok);
+        goSay(j.ok ? tr('Link est arrivé : {0}.', k.name) : WARP_WHY[j.raison] || tr('Téléportation impossible ({0}).', tr(j.raison || 'serveur')), !j.ok);
       } else if (act === 'stamp' && at) {
         const lv = stampLevel(at);
         const j = await stampSend('op=poser&type=' + t + '&x=' + at[0].toFixed(1) + '&z=' + at[2].toFixed(1) + '&niveau=' + lv + (lv === 2 ? '' : '&y=' + (at[1] / ui.exag + LAYER.base).toFixed(1)));
-        if (j) goSay(j.ok ? 'Tampon « ' + STAMPS[t] + ' » posé. ' + (j.direct ? 'Il est déjà sur la carte du jeu.' : 'Le jeu le montrera à son prochain chargement de la partie.') : WHY[j.raison] || WHY.ecriture, !j.ok);
+        if (j) goSay(j.ok ? tr('Tampon « {0} » posé. ', STAMPS[t]) + (j.direct ? tr('Il est déjà sur la carte du jeu.') : tr('Le jeu le montrera à son prochain chargement de la partie.')) : WHY[j.raison] || WHY.ecriture, !j.ok);
       } else if (act === 'pin' && at) {
         const lv = stampLevel(at);
         const y = lv === 2 && LAYER.stack ? at[1] / ui.exag - LAYER.deep.base : at[1] / ui.exag + LAYER.base;      // altitude du jeu au point cliqué
         const j = await pinSend('op=poser&type=' + t + '&x=' + at[0].toFixed(1) + '&y=' + y.toFixed(1) + '&z=' + at[2].toFixed(1));
-        if (j) goSay(j.ok ? 'Balise ' + PINS[t] + ' posée. ' + (j.direct ? 'Elle est déjà sur la carte du jeu.' : 'Le jeu la montrera à son prochain chargement de la partie.') : PIN_WHY[j.raison] || WHY[j.raison] || WHY.ecriture, !j.ok);
+        if (j) goSay(j.ok ? tr('Balise {0} posée. ', PINS[t]) + (j.direct ? tr('Elle est déjà sur la carte du jeu.') : tr('Le jeu la montrera à son prochain chargement de la partie.')) : PIN_WHY[j.raison] || WHY[j.raison] || WHY.ecriture, !j.ok);
       } else if (act === 'drop' && k) {
         const j = k.cat === 'stamp' ? await stampSend('op=retirer&i=' + k.slot + '&x=' + k.x + '&z=' + k.z) : await pinSend('op=retirer&i=' + k.slot + '&x=' + k.x + '&z=' + k.z);
-        const what = k.cat === 'stamp' ? 'Tampon retiré' : 'Balise retirée';
-        if (j) goSay(j.ok ? what + (j.direct ? ' de la carte du jeu.' : '. Le jeu ne ' + (k.cat === 'stamp' ? 'le' : 'la') + ' montrera plus à son prochain chargement de la partie.') : WHY[j.raison] || WHY.ecriture, !j.ok);
+        const what = k.cat === 'stamp' ? tr('Tampon retiré') : tr('Balise retirée');
+        if (j) goSay(j.ok ? what + (j.direct ? tr(' de la carte du jeu.') : k.cat === 'stamp' ? tr('. Le jeu ne le montrera plus à son prochain chargement de la partie.') : tr('. Le jeu ne la montrera plus à son prochain chargement de la partie.')) : WHY[j.raison] || WHY.ecriture, !j.ok);
         if (j && j.ok) for (const o of goMenu.querySelectorAll('[data-act=drop]')) o.remove();
       }
     } finally { goBusy = false; }
@@ -410,13 +411,13 @@
     try { const r = await fetch(url, { method: 'POST', headers: { 'X-Carte': '1' } }); return await r.json(); } catch (e) { return { ok: false, raison: 'serveur' }; }
   }
   const WARP_WHY = {
-    'destination pas encore debloquee': 'Ce lieu n’est pas encore débloqué dans ta partie.',
-    'jeu non lu en direct': 'Le jeu doit être lancé, avec ta partie chargée.',
-    'pas de Link': 'Aucune partie n’est chargée dans le jeu.',
-    'corps physique pas reconnu': 'La mémoire du jeu n’a pas la forme attendue : rien n’a été écrit.',
-    'corps physique introuvable': 'La mémoire du jeu n’a pas la forme attendue : rien n’a été écrit.',
-    'ecritures coupees': 'Le serveur de la carte est en lecture seule : ajoute « ecritures=oui » dans local.ini pour écrire dans le jeu.',
-    serveur: 'Le serveur de la carte ne sait pas encore téléporter (serveur à mettre à jour).',
+    'destination pas encore debloquee': t('Ce lieu n’est pas encore débloqué dans ta partie.'),
+    'jeu non lu en direct': t('Le jeu doit être lancé, avec ta partie chargée.'),
+    'pas de Link': t('Aucune partie n’est chargée dans le jeu.'),
+    'corps physique pas reconnu': t('La mémoire du jeu n’a pas la forme attendue : rien n’a été écrit.'),
+    'corps physique introuvable': t('La mémoire du jeu n’a pas la forme attendue : rien n’a été écrit.'),
+    'ecritures coupees': t('Le serveur de la carte est en lecture seule : ajoute « ecritures=oui » dans local.ini pour écrire dans le jeu.'),
+    serveur: t('Le serveur de la carte ne sait pas encore téléporter (serveur à mettre à jour).'),
   };
 
   // La molette au-dessus d'une icône doit continuer à zoomer la carte.
@@ -434,7 +435,7 @@
     found = [];
     if (q.length) {
       for (const k of marks) if (q.every(t => k.norm.includes(t))) found.push(k);
-      found.sort((a, b) => (b.norm.startsWith(q[0]) - a.norm.startsWith(q[0])) || (b.s.prio - a.s.prio) || a.name.localeCompare(b.name, 'fr'));
+      found.sort((a, b) => (b.norm.startsWith(q[0]) - a.norm.startsWith(q[0])) || (b.s.prio - a.s.prio) || a.name.localeCompare(b.name, LANG));
       found = found.slice(0, 8);
     }
     active = 0;
@@ -446,7 +447,7 @@
       li.addEventListener('pointerdown', e => { e.preventDefault(); choose(i); });
       results.appendChild(li);
     });
-    if (q.length && !found.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'Aucun lieu trouvé'; results.appendChild(li); }
+    if (q.length && !found.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = t('Aucun lieu trouvé'); results.appendChild(li); }
     results.hidden = !q.length;
     highlight();
   }
@@ -475,7 +476,7 @@
     const s = STYLE[cat];
     measure.font = s.font || '500 12px "Segoe UI", sans-serif';
     const icon = s.text ? null : ic || ICON[cat];
-    const label = Array.isArray(more) && more.length ? name + ' : ' + more.join(', ') : null;
+    const label = Array.isArray(more) && more.length ? name + SEP + more.join(', ') : null;
     return { cat, s, name, label, x, y, z, lay, icon, size: icon ? iconSize(icon) : 0, norm: norm(label || name), w: measure.measureText(label || name).width, el: null, id: id || '', fl: fl || 0 };
   }
   // Fichiers à charger : [adresse, carte (lay : 0 = celle du relief affiché, 1 = ciel, 2 = Profondeurs de la vue « Tout »), décalage vertical].
@@ -503,7 +504,7 @@
       for (const [actor, x, y, z, lv, name, qs] of quetes.p) {
         const lay = layOfLevel(lv);
         if (lay === null) continue;
-        const k = make('quest', name || 'Personnage', x, y, z, lay, 'quest-now', actor);      // nom des textes du jeu (tools/quetes.exe) ; jamais « Npc_… »
+        const k = make('quest', name || t('Personnage'), x, y, z, lay, 'quest-now', actor);      // nom des textes du jeu (tools/quetes.exe) ; jamais « Npc_… »
         k.quests = qs; k.fx = x; k.fz = z; k.size = QUEST_PX;
         qByActor.set(actor, k);
         marks.push(k);
@@ -607,7 +608,7 @@
       const st = questStateOf(h); if (!st) continue;
       const v = game.e.get(h), first = steps.find(x => x[0] !== Q.complete);
       const tx = st === 'now' ? steps.find(x => x[0] === v) || first : st === 'done' ? steps.find(x => x[0] === Q.complete) || first : first;
-      out.push({ state: st, title: title || 'Quête', text: tx ? tx[1] : '' });
+      out.push({ state: st, title: title || t('Quête'), text: tx ? tx[1] : '' });
     }
     return out.sort((a, b) => order[a.state] - order[b.state]);
   }
@@ -628,15 +629,16 @@
     if (info && game.on) {
       const when = new Date(game.date), today = when.toDateString() === new Date().toDateString();
       // jeu lancé : la partie est lue en direct dans sa mémoire ; sinon dans la dernière sauvegarde
-      info.textContent = (game.direct ? 'Partie lue en direct dans le jeu' : 'Partie lue dans la sauvegarde ' + (today ? 'de ' : 'du ' + when.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ')
-        + when.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · ' + done + ' / ' + all + ' faits (' + (all ? Math.round(done / all * 100) : 0) + ' %)';
+      const hour = () => when.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+      info.textContent = (game.direct ? t('Partie lue en direct dans le jeu') : today ? t('Partie lue dans la sauvegarde de {0}', hour())
+        : t('Partie lue dans la sauvegarde du {0} à {1}', when.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }), hour())) + ' · ' + t('{0} / {1} faits ({2} %)', done, all, all ? Math.round(done / all * 100) : 0);
     }
   }
   // niveau du jeu (0 ciel, 1 surface, 2 Profondeurs) -> carte du repère (lay) ; null : pas sur la carte affichée
   function layOfLevel(l) { return LAYER.stack ? (l === 0 ? 1 : l === 2 ? 2 : 0) : LAYER.isles ? (l === 0 ? 1 : null) : LAYER.dark ? (l === 2 ? 0 : null) : (l === 1 ? 0 : null); }
   // Tampons et balises posés sur la carte du jeu : des repères comme les autres, refaits à chaque lecture
-  const STAMPS = ['', 'Épée', 'Marmite', 'Personnage', 'Losange', 'Cœur', 'Étoile', 'Coffre', 'Crâne', 'Feuille', 'Minerai'];
-  const PINS = ['', 'rouge', 'bleue', 'jaune', 'verte', 'violette', 'bleu clair'];
+  const STAMPS = ['', t('Épée'), t('Marmite'), tc('Personnage', 'tampon'), t('Losange'), t('Cœur'), t('Étoile'), t('Coffre'), t('Crâne'), t('Feuille'), t('Minerai')];
+  const PINS = ['', t('rouge'), t('bleue'), t('jaune'), t('verte'), t('violette'), t('bleu clair')];
   function ownMarks(j) {
     for (const k of game.own) { if (k.el) k.el.remove(); shownBefore.delete(k); if (selected === k) selected = null; }
     marks = marks.filter(k => !k.own);
@@ -646,12 +648,12 @@
     for (const [t, x, z, l, i, hy] of j.tampons || []) {
       const lay = layOf(l);
       // slot : case du tampon dans la sauvegarde ; hy : altitude retenue par serveur.exe pour un tampon posé depuis la carte
-      if (lay !== null && STAMPS[t]) { const k = make('stamp', 'Tampon : ' + STAMPS[t], x, l === 2 ? -400 : 0, z, lay, 'stamp-' + t); k.slot = i; if (typeof hy === 'number') k.hy = hy; add(k); }
+      if (lay !== null && STAMPS[t]) { const k = make('stamp', tr('Tampon : ') + STAMPS[t], x, l === 2 ? -400 : 0, z, lay, 'stamp-' + t); k.slot = i; if (typeof hy === 'number') k.hy = hy; add(k); }
     }
     for (const [t, x, y, z, i] of j.balises || []) {
       const lay = layOf(y < -100 ? 2 : y > 950 ? 0 : 1);
       // i : case de la balise dans la partie (pour la retirer), donnée par les serveurs récents
-      if (lay !== null && PINS[t]) { const k = make('pin', 'Balise ' + PINS[t], x, y, z, lay, 'pin-' + t); if (typeof i === 'number') k.slot = i; add(k); }
+      if (lay !== null && PINS[t]) { const k = make('pin', tr('Balise {0}', PINS[t]), x, y, z, lay, 'pin-' + t); if (typeof i === 'number') k.slot = i; add(k); }
     }
     marks.push(...game.own);
     window.__map.marks = marks;
@@ -683,15 +685,15 @@
   // carte du jeu tout de suite, et le jeu l'enregistre à sa prochaine sauvegarde.
   const stamp = { armed: 0, busy: false, down: null };
   const WHY = {
-    titre: 'Le jeu est lancé mais aucune partie n’est chargée. Charge ta partie, puis repose le tampon.',
-    memoire: 'La mémoire du jeu n’a pas la forme attendue (jeu mis à jour ?), rien n’a été écrit.',
-    plein: 'Les 300 tampons du jeu sont pris. Retires-en un pour en poser un autre.',
-    change: 'La sauvegarde a changé entre-temps, rien n’a été écrit. Réessaie.',
-    sauvegarde: 'Aucune sauvegarde du jeu n’a été trouvée, rien n’a été écrit.',
-    format: 'Cette sauvegarde n’a pas la forme attendue, rien n’a été écrit.',
-    demande: 'Ce point est hors de la carte du jeu. Clique sur le relief.',
-    ecriture: 'La sauvegarde n’a pas pu être écrite. Réessaie dans un instant.',
-    'ecritures coupees': 'Le serveur de la carte est en lecture seule : ajoute « ecritures=oui » dans local.ini pour écrire dans le jeu.',
+    titre: t('Le jeu est lancé mais aucune partie n’est chargée. Charge ta partie, puis repose le tampon.'),
+    memoire: t('La mémoire du jeu n’a pas la forme attendue (jeu mis à jour ?), rien n’a été écrit.'),
+    plein: t('Les 300 tampons du jeu sont pris. Retires-en un pour en poser un autre.'),
+    change: t('La sauvegarde a changé entre-temps, rien n’a été écrit. Réessaie.'),
+    sauvegarde: t('Aucune sauvegarde du jeu n’a été trouvée, rien n’a été écrit.'),
+    format: t('Cette sauvegarde n’a pas la forme attendue, rien n’a été écrit.'),
+    demande: t('Ce point est hors de la carte du jeu. Clique sur le relief.'),
+    ecriture: t('La sauvegarde n’a pas pu être écrite. Réessaie dans un instant.'),
+    'ecritures coupees': t('Le serveur de la carte est en lecture seule : ajoute « ecritures=oui » dans local.ini pour écrire dans le jeu.'),
   };
   const stampEl = id => document.getElementById(id);
   function stampSay(text, err) { const p = stampEl('stampInfo'); if (p) { p.textContent = text; p.classList.toggle('err', !!err); } }
@@ -729,7 +731,7 @@
   async function stampSend(query) {
     if (stamp.busy) return null;
     stamp.busy = true;
-    stampSay(game.live ? 'Envoi au jeu…' : 'Écriture dans la sauvegarde…');
+    stampSay(game.live ? t('Envoi au jeu…') : t('Écriture dans la sauvegarde…'));
     try {
       const r = await fetch('tampon?' + query, { method: 'POST', headers: { 'X-Carte': '1' } });
       const j = await r.json();
@@ -740,8 +742,8 @@
   // Balises (colonnes de lumière de la longue-vue) : même chemin que les tampons, route POST /balise (tools/direct.cs et
   // partie.cs) : op=poser&type=1..6&x&y&z, op=retirer&i&x&z
   const PIN_WHY = {
-    plein: 'Toutes les balises du jeu sont prises. Retires-en une pour en poser une autre.',
-    absent: 'Le serveur de la carte ne sait pas encore poser de balises (serveur à mettre à jour).',
+    plein: t('Toutes les balises du jeu sont prises. Retires-en une pour en poser une autre.'),
+    absent: t('Le serveur de la carte ne sait pas encore poser de balises (serveur à mettre à jour).'),
   };
   async function pinSend(query) {
     try {
@@ -757,14 +759,14 @@
     if (box) for (let t = 1; t < STAMPS.length; t++) {
       const b = document.createElement('button'), tip = document.createElement('span'), im = document.createElement('img');
       b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', 'Poser le tampon ' + STAMPS[t]); b.setAttribute('aria-describedby', 'tipStamp' + t);
+      b.setAttribute('aria-label', tr('Poser le tampon {0}', STAMPS[t])); b.setAttribute('aria-describedby', 'tipStamp' + t);
       im.src = 'data/icones/stamp-' + t + '.png'; im.alt = '';
-      tip.className = 'tip'; tip.id = 'tipStamp' + t; tip.setAttribute('role', 'tooltip'); tip.textContent = 'Poser le tampon ' + STAMPS[t];
+      tip.className = 'tip'; tip.id = 'tipStamp' + t; tip.setAttribute('role', 'tooltip'); tip.textContent = tr('Poser le tampon {0}', STAMPS[t]);
       b.append(im, tip);
       b.addEventListener('click', () => {
         if (stamp.armed === t) { stampCancel(); return; }
         stampArm(t);
-        stampSay('Clique sur la carte à l’endroit voulu pour le tampon « ' + STAMPS[t] + ' ». Échap pour annuler.');
+        stampSay(tr('Clique sur la carte à l’endroit voulu pour le tampon « {0} ». Échap pour annuler.', STAMPS[t]));
       });
       box.append(b);
     }
@@ -781,14 +783,14 @@
       // pas dans les Profondeurs, où le point cliqué est déjà sur leur relief
       const lv = stampLevel(p);
       const j = await stampSend('op=poser&type=' + t + '&x=' + p[0].toFixed(1) + '&z=' + p[2].toFixed(1) + '&niveau=' + lv + (lv === 2 ? '' : '&y=' + (p[1] / ui.exag + LAYER.base).toFixed(1)));
-      if (j) stampSay(j.ok ? 'Tampon « ' + STAMPS[t] + ' » posé. ' + (j.direct ? 'Il est déjà sur la carte du jeu.' : 'Le jeu le montrera à son prochain chargement de la partie.') : WHY[j.raison] || WHY.ecriture, !j.ok);
+      if (j) stampSay(j.ok ? tr('Tampon « {0} » posé. ', STAMPS[t]) + (j.direct ? tr('Il est déjà sur la carte du jeu.') : tr('Le jeu le montrera à son prochain chargement de la partie.')) : WHY[j.raison] || WHY.ecriture, !j.ok);
     });
     const drop = stampEl('stampDrop');
     if (drop) drop.addEventListener('click', async () => {
       const k = selected;
       if (!k || !k.own || k.cat !== 'stamp') return;
       const j = await stampSend('op=retirer&i=' + k.slot + '&x=' + k.x + '&z=' + k.z);
-      if (j) stampSay(j.ok ? 'Tampon retiré' + (j.direct ? ' de la carte du jeu.' : '. Le jeu ne le montrera plus à son prochain chargement de la partie.') : WHY[j.raison] || WHY.ecriture, !j.ok);
+      if (j) stampSay(j.ok ? t('Tampon retiré') + (j.direct ? t(' de la carte du jeu.') : t('. Le jeu ne le montrera plus à son prochain chargement de la partie.')) : WHY[j.raison] || WHY.ecriture, !j.ok);
     });
   }
   for (const b of document.querySelectorAll('#gameBox [data-mode]')) {

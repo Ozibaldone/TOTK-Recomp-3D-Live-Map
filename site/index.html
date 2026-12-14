@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hyrule 3D</title>
+<!-- langue de l'interface (LANG, t, i18nDom) : chargé avant tous les autres scripts -->
+<script src="i18n.js"></script>
 <script>
   // option « Style pierre et laiton » : appliquée avant le premier dessin, pour ne pas voir l'autre style passer
   try { if (localStorage.getItem('carte3d.style') === 'laiton') document.documentElement.classList.add('laiton'); } catch (e) { /* stockage indisponible */ }
@@ -106,6 +108,8 @@
   .seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
   .seg button[aria-pressed="true"] { color: var(--accent); background: rgba(127, 227, 194, .14); }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #langPick { flex: none; margin: 0; }
+  #langPick button { padding: 3px 9px; }
   #gameInfo { margin: 0 0 10px; color: var(--ink-dim); font-size: 11.5px; line-height: 1.35; }
   #stampBox { margin: 0 0 4px; }
   #stampBox .sub { margin: 0 0 6px; color: var(--ink); font-size: 12px; }
@@ -162,6 +166,7 @@
   #goMenu .quest[data-state=todo]::before { content: "!"; grid-column: 1; grid-row: 1; justify-self: center; color: #ff5f52; font: 800 15px/1.15 "Segoe UI", system-ui, sans-serif; }
   #goMenu .quest[data-state=now] { background: rgba(127, 227, 194, .13); box-shadow: inset 3px 0 0 var(--accent); }
   #goMenu .quest[data-state=now] b::after { content: "En cours"; margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: rgba(127, 227, 194, .2); color: var(--accent); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  html[lang=en] #goMenu .quest[data-state=now] b::after { content: "In progress"; }
   #goMenu .quest[data-state=done] { opacity: .45; }
   #goMenu .quest[data-state=done]::before { content: "✓"; grid-column: 1; grid-row: 1; justify-self: center; color: var(--ink-dim); font: 600 12px/1.45 "Segoe UI Symbol", "Segoe UI", sans-serif; }
   #stampInfo { margin: 6px 0 0; color: var(--ink-dim); font-size: 11.5px; line-height: 1.35; }
@@ -401,6 +406,9 @@
 
     <h2 class="sec">Apparence</h2>
     <label class="row check" title="Panneaux de pierre verte bordés de laiton, au lieu des panneaux sombres translucides"><span>Style pierre et laiton</span><input id="laiton" type="checkbox"></label>
+    <div class="row" title="Langue de l'interface ; la page se recharge"><span>Langue</span>
+      <div id="langPick" class="seg" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div>
+    </div>
   </section>
 
   <section id="flyMarks" class="panel fly" aria-label="Repères" hidden>
@@ -506,6 +514,7 @@
 
 <div id="fatal"><div><h2 id="fatalTitle"></h2><p id="fatalText"></p></div></div>
 
+<script>i18nDom(document.body);      // en anglais : traduit le HTML ci-dessus avant que les scripts ne le lisent</script>
 <script src="app.js"></script>
 <script src="structures.js"></script>
 <script src="grottes.js"></script>
@@ -554,6 +563,16 @@ if (LAYER_ID !== 'tout') document.title += ' · ' + LAYER.name;
     try { localStorage.setItem('carte3d.style', laiton.checked ? 'laiton' : ''); } catch (e) { /* stockage indisponible */ }
     window.dispatchEvent(new Event('resize'));      // la réglette de coupe change de taille : ses boutons de niveau se recalent
   });
+  // réglage « Langue » : mémorisé, puis la page se recharge dans la langue choisie (i18n.js) ; sans stockage, la langue passe par l'adresse
+  for (const b of document.querySelectorAll('#langPick button')) {
+    b.setAttribute('aria-pressed', b.dataset.lang === LANG);
+    b.addEventListener('click', () => {
+      if (b.dataset.lang === LANG) return;
+      const u = new URL(location.href);
+      try { localStorage.setItem('carte3d.langue', b.dataset.lang); u.searchParams.delete('lang'); } catch (e) { u.searchParams.set('lang', b.dataset.lang); }
+      if (u.href !== location.href) location.replace(u.href); else location.reload();
+    });
+  }
 })();
 </script>
 </body>
